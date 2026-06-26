@@ -49,7 +49,7 @@ Proje tamamen frontend teknolojileri (HTML/CSS/JS) kullanılarak geliştirildiğ
   ![Ana Sayfa](AnaSayfa.jpeg)
 
 ## 🔗 GitHub Proje Bağlantısı
-- **GitHub Repo:** [https://github.com/Jen-27/BerkayRepo.git]
+- **GitHub Repo:** [https://github.com/Alyxneo/BerkayCeviker_24010509047.git]
 
 ## 📚 Kaynakça ve Yararlanılan Bağlantılar
 - [Google Fonts (Inter, JetBrains Mono, Caveat)](https://fonts.google.com/)
