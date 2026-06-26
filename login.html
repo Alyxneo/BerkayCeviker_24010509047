@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NoteBazaar — Üniversite e-posta adresinizle giriş yapın veya kayıt olun">
+    <title>NoteBazaar — Giriş Yap / Kayıt Ol</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="login.css">
+</head>
+<body class="auth-body">
+
+    <!-- Animated background orbs -->
+    <div class="auth-bg" aria-hidden="true">
+        <div class="auth-bg__orb auth-bg__orb--1"></div>
+        <div class="auth-bg__orb auth-bg__orb--2"></div>
+        <div class="auth-bg__orb auth-bg__orb--3"></div>
+    </div>
+
+    <main class="auth" role="main">
+        <div class="auth__container">
+
+            <!-- Left — Branding Panel -->
+            <div class="auth__brand" aria-hidden="true">
+                <div class="auth__brand-inner">
+                    <div class="auth__brand-logo">
+                        <span class="navbar__logo-icon">
+                            <span class="material-icons-round">auto_stories</span>
+                        </span>
+                        <span class="navbar__logo-text">Note<span class="navbar__logo-accent">Bazaar</span></span>
+                    </div>
+                    <h1 class="auth__brand-title">Akademik notlarını<br>paylaş, keşfet, başar.</h1>
+                    <p class="auth__brand-desc">Üniversite öğrencileri için tasarlanmış güvenli not paylaşım platformu. Binlerce ders notu, özet ve sunum seni bekliyor.</p>
+                    
+                    <div class="auth__brand-stats">
+                        <div class="auth__stat">
+                            <span class="auth__stat-num">12.400+</span>
+                            <span class="auth__stat-label">Not Paylaşıldı</span>
+                        </div>
+                        <div class="auth__stat">
+                            <span class="auth__stat-num">5.200+</span>
+                            <span class="auth__stat-label">Aktif Öğrenci</span>
+                        </div>
+                        <div class="auth__stat">
+                            <span class="auth__stat-num">48</span>
+                            <span class="auth__stat-label">Üniversite</span>
+                        </div>
+                    </div>
+
+                    <div class="auth__brand-features">
+                        <div class="auth__feature">
+                            <span class="material-icons-round">verified_user</span>
+                            <span>Sadece .edu uzantılı e-postalar</span>
+                        </div>
+                        <div class="auth__feature">
+                            <span class="material-icons-round">lock</span>
+                            <span>Güvenli ve özel akademik alan</span>
+                        </div>
+                        <div class="auth__feature">
+                            <span class="material-icons-round">groups</span>
+                            <span>Üniversite topluluğuna katıl</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right — Auth Forms -->
+            <div class="auth__forms">
+                
+                <!-- Tab Switcher -->
+                <div class="auth__tabs" role="tablist" aria-label="Kimlik doğrulama seçenekleri">
+                    <button 
+                        class="auth__tab auth__tab--active" 
+                        id="tabLogin" 
+                        role="tab" 
+                        aria-selected="true" 
+                        aria-controls="panelLogin"
+                        type="button"
+                    >
+                        Giriş Yap
+                    </button>
+                    <button 
+                        class="auth__tab" 
+                        id="tabRegister" 
+                        role="tab" 
+                        aria-selected="false" 
+                        aria-controls="panelRegister"
+                        type="button"
+                    >
+                        Kayıt Ol
+                    </button>
+                    <div class="auth__tab-indicator" id="tabIndicator"></div>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <div class="auth__panel" id="panelLogin" role="tabpanel" aria-labelledby="tabLogin">
+                    <div class="auth__panel-header">
+                        <h2 class="auth__panel-title">Hoş Geldin 👋</h2>
+                    </div>
+
+                    <form class="auth__form" id="loginForm" novalidate>
+                        <div class="auth-field">
+                            <label for="loginEmail" class="auth-field__label">E-posta Adresi</label>
+                            <div class="auth-field__input-wrap">
+                                <span class="material-icons-round auth-field__icon" aria-hidden="true">mail</span>
+                                <input 
+                                    type="email" 
+                                    id="loginEmail" 
+                                    class="auth-field__input" 
+                                    placeholder="ogrenci@universite.edu.tr"
+                                    required
+                                    autocomplete="email"
+                                    aria-describedby="loginEmailHint"
+                                >
+                            </div>
+
+                            <span class="auth-field__error" id="loginEmailError" role="alert" aria-live="polite"></span>
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="loginPassword" class="auth-field__label">Şifre</label>
+                            <div class="auth-field__input-wrap">
+                                <span class="material-icons-round auth-field__icon" aria-hidden="true">lock</span>
+                                <input 
+                                    type="password" 
+                                    id="loginPassword" 
+                                    class="auth-field__input" 
+                                    placeholder="••••••••"
+                                    required
+                                    minlength="8"
+                                    autocomplete="current-password"
+                                >
+                                <button type="button" class="auth-field__toggle" id="loginPasswordToggle" aria-label="Şifreyi göster" tabindex="-1">
+                                    <span class="material-icons-round">visibility_off</span>
+                                </button>
+                            </div>
+                            <span class="auth-field__error" id="loginPasswordError" role="alert" aria-live="polite"></span>
+                        </div>
+
+                        <div class="auth__options">
+                            <label class="auth-checkbox">
+                                <input type="checkbox" id="rememberMe">
+                                <span class="auth-checkbox__mark"></span>
+                                <span class="auth-checkbox__text">Beni hatırla</span>
+                            </label>
+                            <a href="#" class="auth__forgot-link">Şifremi unuttum</a>
+                        </div>
+
+                        <button type="submit" class="btn btn--primary btn--full auth__submit" id="loginSubmit">
+                            Giriş Yap
+                        </button>
+                    </form>
+
+                    <div class="auth__divider">
+                        <span>veya</span>
+                    </div>
+
+                    <div class="auth__social">
+                        <button type="button" class="auth__social-btn" aria-label="Google ile giriş yap">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+                                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                            </svg>
+                            <span>Google ile Giriş</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- REGISTER FORM -->
+                <div class="auth__panel auth__panel--hidden" id="panelRegister" role="tabpanel" aria-labelledby="tabRegister" hidden>
+                    <div class="auth__panel-header">
+                        <h2 class="auth__panel-title">Topluluğa Katıl 🎓</h2>
+                        <p class="auth__panel-desc">Üniversite (<code>.edu</code>) e-posta adresin ile ücretsiz kayıt ol</p>
+                    </div>
+
+                    <form class="auth__form" id="registerForm" novalidate>
+                        <div class="auth-field">
+                            <label for="regName" class="auth-field__label">Ad Soyad <span class="form-required" aria-label="zorunlu">*</span></label>
+                            <div class="auth-field__input-wrap">
+                                <span class="material-icons-round auth-field__icon" aria-hidden="true">person</span>
+                                <input 
+                                    type="text" 
+                                    id="regName" 
+                                    class="auth-field__input" 
+                                    placeholder="Adınız Soyadınız"
+                                    required
+                                    autocomplete="name"
+                                >
+                            </div>
+                            <span class="auth-field__error" id="regNameError" role="alert" aria-live="polite"></span>
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="regEmail" class="auth-field__label">Üniversite E-postası <span class="form-required" aria-label="zorunlu">*</span></label>
+                            <div class="auth-field__input-wrap">
+                                <span class="material-icons-round auth-field__icon" aria-hidden="true">mail</span>
+                                <input 
+                                    type="email" 
+                                    id="regEmail" 
+                                    class="auth-field__input" 
+                                    placeholder="ogrenci@universite.edu.tr"
+                                    required
+                                    autocomplete="email"
+                                    aria-describedby="regEmailHint"
+                                >
+                                <span class="auth-field__status" id="regEmailStatus" aria-hidden="true"></span>
+                            </div>
+                            <span class="auth-field__hint" id="regEmailHint">
+                                <span class="material-icons-round" style="font-size:14px;vertical-align:middle;">info</span>
+                                Sadece <strong>.edu</strong> veya <strong>.edu.tr</strong> uzantılı e-postalar kabul edilir
+                            </span>
+                            <span class="auth-field__error" id="regEmailError" role="alert" aria-live="polite"></span>
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="regUniversity" class="auth-field__label">Üniversite</label>
+                            <div class="auth-field__input-wrap">
+                                <span class="material-icons-round auth-field__icon" aria-hidden="true">school</span>
+                                <select id="regUniversity" class="auth-field__input auth-field__select">
+                                    <option value="">Üniversitenizi seçin</option>
+                                    <option value="itu">İstanbul Teknik Üniversitesi</option>
+                                    <option value="boun">Boğaziçi Üniversitesi</option>
+                                    <option value="metu">Orta Doğu Teknik Üniversitesi</option>
+                                    <option value="hacettepe">Hacettepe Üniversitesi</option>
+                                    <option value="ankara">Ankara Üniversitesi</option>
+                                    <option value="ege">Ege Üniversitesi</option>
+                                    <option value="deu">Dokuz Eylül Üniversitesi</option>
+                                    <option value="ytu">Yıldız Teknik Üniversitesi</option>
+                                    <option value="other">Diğer</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="regPassword" class="auth-field__label">Şifre <span class="form-required" aria-label="zorunlu">*</span></label>
+                            <div class="auth-field__input-wrap">
+                                <span class="material-icons-round auth-field__icon" aria-hidden="true">lock</span>
+                                <input 
+                                    type="password" 
+                                    id="regPassword" 
+                                    class="auth-field__input" 
+                                    placeholder="En az 8 karakter"
+                                    required
+                                    minlength="8"
+                                    autocomplete="new-password"
+                                >
+                                <button type="button" class="auth-field__toggle" id="regPasswordToggle" aria-label="Şifreyi göster" tabindex="-1">
+                                    <span class="material-icons-round">visibility_off</span>
+                                </button>
+                            </div>
+                            <!-- Password strength meter -->
+                            <div class="password-strength" id="passwordStrength" aria-label="Şifre güçlülüğü">
+                                <div class="password-strength__bar">
+                                    <div class="password-strength__fill" id="strengthFill"></div>
+                                </div>
+                                <span class="password-strength__text" id="strengthText"></span>
+                            </div>
+                            <span class="auth-field__error" id="regPasswordError" role="alert" aria-live="polite"></span>
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="regPasswordConfirm" class="auth-field__label">Şifre Tekrar <span class="form-required" aria-label="zorunlu">*</span></label>
+                            <div class="auth-field__input-wrap">
+                                <span class="material-icons-round auth-field__icon" aria-hidden="true">lock</span>
+                                <input 
+                                    type="password" 
+                                    id="regPasswordConfirm" 
+                                    class="auth-field__input" 
+                                    placeholder="Şifreyi tekrar girin"
+                                    required
+                                    minlength="8"
+                                    autocomplete="new-password"
+                                >
+                            </div>
+                            <span class="auth-field__error" id="regPasswordConfirmError" role="alert" aria-live="polite"></span>
+                        </div>
+
+                        <label class="auth-checkbox" style="margin-bottom: var(--space-4);">
+                            <input type="checkbox" id="agreeTerms" required>
+                            <span class="auth-checkbox__mark"></span>
+                            <span class="auth-checkbox__text"><a href="#" class="auth__link">Kullanım Şartları</a> ve <a href="#" class="auth__link">Gizlilik Politikası</a>'nı kabul ediyorum</span>
+                        </label>
+
+                        <button type="submit" class="btn btn--primary btn--full auth__submit" id="registerSubmit">
+                            Kayıt Ol
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script src="login.js"></script>
+</body>
+</html>

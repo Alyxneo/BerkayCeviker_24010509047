@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="NoteBazaar - Üniversite öğrencilerinin ders notlarını ve akademik materyallerini paylaşabileceği platform">
+    <title>NoteBazaar — Akademik Not Paylaşım Platformu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="login.css">
+</head>
+
+<body>
+    <!-- App Version -->
+    <div class="version-display">v.1.04</div>
+
+    <!-- ===================== GLOBAL NAVIGATION BAR ===================== -->
+    <header class="navbar" role="banner" aria-label="Ana menü">
+        <div class="navbar__inner">
+            <!-- Left Section -->
+            <div class="navbar__left" style="display: flex; align-items: center; gap: var(--space-4);">
+                <!-- Logo -->
+                <a href="#" class="navbar__logo" aria-label="NoteBazaar Ana Sayfa">
+                    <span class="navbar__logo-icon" aria-hidden="true">
+                        <span class="material-icons-round">auto_stories</span>
+                    </span>
+                    <span class="navbar__logo-text">Note<span class="navbar__logo-accent">Bazaar</span></span>
+                </a>
+
+                <button class="lang-toggle" id="langToggleBtn" aria-label="Dil değiştir" type="button" title="TR / EN">
+                    <span class="material-icons-round lang-toggle__icon">translate</span>
+                    <span class="lang-toggle__label" id="langLabel">TR</span>
+                </button>
+            </div>
+
+            <!-- Search bar -->
+            <div class="navbar__search" role="search" aria-label="Not arama">
+                <span class="material-icons-round navbar__search-icon" aria-hidden="true">search</span>
+                <input type="search" id="globalSearch" class="navbar__search-input"
+                    placeholder="Not, ders veya konu ara..." data-i18n-placeholder="nav_search_placeholder" aria-label="Anahtar kelime ile arama yapın"
+                    autocomplete="off">
+                <kbd class="navbar__search-kbd" aria-hidden="true">Ctrl+K</kbd>
+                <!-- Search Suggestions Dropdown -->
+                <div class="search-dropdown" id="searchDropdown" hidden></div>
+            </div>
+
+            <!-- Actions -->
+            <div class="navbar__actions">
+                <button id="uploadBtn" class="btn btn--primary btn--upload" aria-label="Yeni dosya yükle" type="button">
+                    <span class="material-icons-round" aria-hidden="true">cloud_upload</span>
+                    <span class="btn__text" data-i18n="nav_upload">Yükle</span>
+                </button>
+
+                <button class="theme-toggle" id="themeToggleBtn" aria-label="Temayı değiştir" type="button"
+                    title="Açık / Koyu Mod">
+                    <span class="theme-toggle__icon theme-toggle__icon--sun material-icons-round">light_mode</span>
+                    <span class="theme-toggle__icon theme-toggle__icon--moon material-icons-round">dark_mode</span>
+                </button>
+
+                <button class="navbar__cal-btn" id="navCalBtn" aria-label="Takvim" type="button" title="Takvim">
+                    <span class="material-icons-round" aria-hidden="true">calendar_month</span>
+                </button>
+
+                <button class="navbar__notif-btn" id="navNotifBtn" aria-label="Bildirimler" type="button">
+                    <span class="material-icons-round" aria-hidden="true">notifications</span>
+                    <span class="navbar__notif-badge" aria-label="3 okunmamış bildirim">3</span>
+                </button>
+
+                <button class="navbar__avatar" id="userMenuBtn" aria-label="Kullanıcı menüsü" type="button"
+                    aria-haspopup="true" aria-expanded="false">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=notebazaar" alt="Kullanıcı Avatarı"
+                        width="36" height="36">
+                    <span class="navbar__avatar-status" aria-hidden="true"></span>
+                </button>
+
+                <!-- User Dropdown Menu -->
+                <div class="user-dropdown" id="userDropdown" role="menu" aria-label="Kullanıcı menüsü" hidden>
+                    <div class="user-dropdown__header" id="userDropdownHeader" style="cursor:pointer;" title="Profili Görüntüle">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=notebazaar" alt="" width="40"
+                            height="40" class="user-dropdown__avatar">
+                        <div class="user-dropdown__info">
+                            <span class="user-dropdown__name" id="userDropdownName">Öğrenci</span>
+                            <span class="user-dropdown__email" id="userDropdownEmail">ogrenci@edu.tr</span>
+                        </div>
+                    </div>
+                    <div class="user-dropdown__divider"></div>
+                    <button class="user-dropdown__item" id="userProfilePageBtn" role="menuitem" type="button">
+                        <span class="material-icons-round" aria-hidden="true">person</span>
+                        <span data-i18n="nav_my_profile">Profilim</span>
+                    </button>
+                    <button class="user-dropdown__item" id="userSettingsBtn" role="menuitem" type="button">
+                        <span class="material-icons-round" aria-hidden="true">settings</span>
+                        <span data-i18n="nav_user_settings">Kullanıcı Ayarları</span>
+                    </button>
+                    <button class="user-dropdown__item" id="userNotesBtn" role="menuitem" type="button">
+                        <span class="material-icons-round" aria-hidden="true">description</span>
+                        <span data-i18n="nav_my_notes">Notlarım</span>
+                    </button>
+                    <div class="user-dropdown__divider"></div>
+                    <button class="user-dropdown__item user-dropdown__item--danger" id="logoutBtn" role="menuitem"
+                        type="button">
+                        <span class="material-icons-round" aria-hidden="true">logout</span>
+                        <span data-i18n="nav_logout">Çıkış Yap</span>
+                    </button>
+                </div>
+
+                <!-- Mobile menu toggle -->
+                <button class="navbar__hamburger" id="mobileMenuBtn" aria-label="Menüyü aç/kapat" type="button"
+                    aria-expanded="false">
+                    <span class="material-icons-round" aria-hidden="true">menu</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================== MAIN LAYOUT ===================== -->
+    <div class="layout" id="mainLayout">
+        <!-- Sidebar expand button (visible when sidebar is collapsed) -->
+        <button class="sidebar-expand-btn" id="sidebarExpandBtn" aria-label="Filtreleri aç" type="button" hidden>
+            <span class="material-icons-round" aria-hidden="true">chevron_right</span>
+            <span class="sidebar-expand-btn__tooltip" data-i18n="filter_expand">Filtreleri Aç</span>
+        </button>
+
+        <!-- =================== LEFT SIDEBAR =================== -->
+        <aside class="sidebar" id="sidebar" role="complementary" aria-label="Filtre ve kategori menüsü">
+            <div class="sidebar__header">
+                <h2 class="sidebar__title">
+                    <span class="material-icons-round" aria-hidden="true">tune</span>
+                    <span data-i18n="sidebar_filters">Filtreler</span>
+                </h2>
+                <button class="sidebar__collapse-btn" id="sidebarToggle" aria-label="Kenar çubuğunu daralt"
+                    type="button">
+                    <span class="material-icons-round" aria-hidden="true">chevron_left</span>
+                </button>
+            </div>
+
+            <div class="sidebar__content">
+                <!-- Faculty Filter -->
+                <div class="filter-group" id="filterFaculty">
+                    <button class="filter-group__header" aria-expanded="true" aria-controls="filterFacultyContent"
+                        type="button">
+                        <span class="material-icons-round filter-group__icon" aria-hidden="true">school</span>
+                        <span class="filter-group__label" data-i18n="filter_faculty">Fakülte</span>
+                        <span class="material-icons-round filter-group__chevron" aria-hidden="true">expand_more</span>
+                    </button>
+                    <div class="filter-group__content" id="filterFacultyContent" role="group"
+                        aria-label="Fakülte seçenekleri">
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="faculty" value="muhendislik">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="faculty_engineering">Mühendislik Fakültesi</span>
+                            <span class="filter-checkbox__count">142</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="faculty" value="fen">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="faculty_science">Fen-Edebiyat Fakültesi</span>
+                            <span class="filter-checkbox__count">98</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="faculty" value="isletme">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="faculty_business">İşletme Fakültesi</span>
+                            <span class="filter-checkbox__count">76</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="faculty" value="hukuk">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="faculty_law">Hukuk Fakültesi</span>
+                            <span class="filter-checkbox__count">54</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="faculty" value="tip">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="faculty_medicine">Tıp Fakültesi</span>
+                            <span class="filter-checkbox__count">67</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Department Filter -->
+                <div class="filter-group" id="filterDepartment">
+                    <button class="filter-group__header" aria-expanded="false" aria-controls="filterDepartmentContent"
+                        type="button">
+                        <span class="material-icons-round filter-group__icon" aria-hidden="true">account_tree</span>
+                        <span class="filter-group__label" data-i18n="filter_department">Bölüm</span>
+                        <span class="material-icons-round filter-group__chevron" aria-hidden="true">expand_more</span>
+                    </button>
+                    <div class="filter-group__content filter-group__content--collapsed" id="filterDepartmentContent"
+                        role="group" aria-label="Bölüm seçenekleri">
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="department" value="bilgisayar">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="dept_cs">Bilgisayar Mühendisliği</span>
+                            <span class="filter-checkbox__count">89</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="department" value="elektrik">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="dept_ee">Elektrik-Elektronik Müh.</span>
+                            <span class="filter-checkbox__count">53</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="department" value="makine">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="dept_me">Makine Mühendisliği</span>
+                            <span class="filter-checkbox__count">41</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="department" value="insaat">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="dept_ce">İnşaat Mühendisliği</span>
+                            <span class="filter-checkbox__count">37</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Course Filter (F11) -->
+                <div class="filter-group" id="filterCourse">
+                    <button class="filter-group__header" aria-expanded="false" aria-controls="filterCourseContent"
+                        type="button">
+                        <span class="material-icons-round filter-group__icon" aria-hidden="true">class</span>
+                        <span class="filter-group__label" data-i18n="filter_course">Ders</span>
+                        <span class="material-icons-round filter-group__chevron" aria-hidden="true">expand_more</span>
+                    </button>
+                    <div class="filter-group__content filter-group__content--collapsed" id="filterCourseContent"
+                        role="group" aria-label="Ders seçenekleri">
+                        <div class="filter-search">
+                            <span class="material-icons-round filter-search__icon" aria-hidden="true">search</span>
+                            <input type="text" class="filter-search__input" placeholder="Ders ara..." data-i18n-placeholder="search_course"
+                                aria-label="Ders filtresi ara">
+                        </div>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="course" value="cs201">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text">CS201 - Veri Yapıları</span>
+                            <span class="filter-checkbox__count">34</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="course" value="math201">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text">MATH201 - Lineer Cebir</span>
+                            <span class="filter-checkbox__count">28</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="course" value="phys101">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text">PHYS101 - Fizik I</span>
+                            <span class="filter-checkbox__count">45</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="course" value="ee201">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text">EE201 - Devre Analizi</span>
+                            <span class="filter-checkbox__count">22</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="course" value="stat101">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text">STAT101 - İstatistik</span>
+                            <span class="filter-checkbox__count">31</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="course" value="chem301">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text">CHEM301 - Organik Kimya</span>
+                            <span class="filter-checkbox__count">19</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Topic Filter (F11) -->
+                <div class="filter-group" id="filterTopic">
+                    <button class="filter-group__header" aria-expanded="false" aria-controls="filterTopicContent"
+                        type="button">
+                        <span class="material-icons-round filter-group__icon" aria-hidden="true">topic</span>
+                        <span class="filter-group__label" data-i18n="filter_topic">Konu</span>
+                        <span class="material-icons-round filter-group__chevron" aria-hidden="true">expand_more</span>
+                    </button>
+                    <div class="filter-group__content filter-group__content--collapsed" id="filterTopicContent"
+                        role="group" aria-label="Konu seçenekleri">
+                        <div class="filter-search">
+                            <span class="material-icons-round filter-search__icon" aria-hidden="true">search</span>
+                            <input type="text" class="filter-search__input" placeholder="Konu ara..." data-i18n-placeholder="search_topic"
+                                aria-label="Konu filtresi ara">
+                        </div>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="topic" value="algoritmalar">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text">Algoritmalar</span>
+                            <span class="filter-checkbox__count">56</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="topic" value="integral">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text">İntegral & Türev</span>
+                            <span class="filter-checkbox__count">43</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="topic" value="matris">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text">Matris İşlemleri</span>
+                            <span class="filter-checkbox__count">29</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="topic" value="olasilik">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text">Olasılık & İstatistik</span>
+                            <span class="filter-checkbox__count">38</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="topic" value="reaksiyon">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text">Kimyasal Reaksiyonlar</span>
+                            <span class="filter-checkbox__count">21</span>
+                        </label>
+                    </div>
+                </div>
+
+
+                <!-- Difficulty Filter -->
+                <div class="filter-group" id="filterDifficulty">
+                    <button class="filter-group__header" aria-expanded="true" aria-controls="filterDifficultyContent"
+                        type="button">
+                        <span class="material-icons-round filter-group__icon"
+                            aria-hidden="true">signal_cellular_alt</span>
+                        <span class="filter-group__label" data-i18n="filter_difficulty">Zorluk Seviyesi</span>
+                        <span class="material-icons-round filter-group__chevron" aria-hidden="true">expand_more</span>
+                    </button>
+                    <div class="filter-group__content" id="filterDifficultyContent" role="group"
+                        aria-label="Zorluk seviyesi seçenekleri">
+                        <label class="filter-chip filter-chip--beginner">
+                            <input type="checkbox" name="difficulty" value="baslangic">
+                            <span class="filter-chip__body">
+                                <span class="filter-chip__dot"></span>
+                                <span data-i18n="diff_beginner">Başlangıç</span>
+                            </span>
+                        </label>
+                        <label class="filter-chip filter-chip--intermediate">
+                            <input type="checkbox" name="difficulty" value="orta">
+                            <span class="filter-chip__body">
+                                <span class="filter-chip__dot"></span>
+                                <span data-i18n="diff_intermediate">Orta</span>
+                            </span>
+                        </label>
+                        <label class="filter-chip filter-chip--advanced">
+                            <input type="checkbox" name="difficulty" value="ileri">
+                            <span class="filter-chip__body">
+                                <span class="filter-chip__dot"></span>
+                                <span data-i18n="diff_advanced">İleri</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Note Type Filter -->
+                <div class="filter-group" id="filterType">
+                    <button class="filter-group__header" aria-expanded="false" aria-controls="filterTypeContent"
+                        type="button">
+                        <span class="material-icons-round filter-group__icon" aria-hidden="true">description</span>
+                        <span class="filter-group__label" data-i18n="filter_note_type">Not Türü</span>
+                        <span class="material-icons-round filter-group__chevron" aria-hidden="true">expand_more</span>
+                    </button>
+                    <div class="filter-group__content filter-group__content--collapsed" id="filterTypeContent"
+                        role="group" aria-label="Not türü seçenekleri">
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="noteType" value="dijital">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="type_digital">Dijital Not</span>
+                            <span class="filter-checkbox__count">234</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="noteType" value="elyazisi">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="type_handwritten">El Yazısı</span>
+                            <span class="filter-checkbox__count">156</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="noteType" value="slayt">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="type_slide">Slayt / Sunum</span>
+                            <span class="filter-checkbox__count">89</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="noteType" value="ozet">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="type_summary">Ders Özeti</span>
+                            <span class="filter-checkbox__count">112</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Sort Options -->
+                <div class="filter-group" id="filterSort">
+                    <button class="filter-group__header" aria-expanded="true" aria-controls="filterSortContent"
+                        type="button">
+                        <span class="material-icons-round filter-group__icon" aria-hidden="true">sort</span>
+                        <span class="filter-group__label" data-i18n="filter_sort">Sıralama</span>
+                        <span class="material-icons-round filter-group__chevron" aria-hidden="true">expand_more</span>
+                    </button>
+                    <div class="filter-group__content" id="filterSortContent" role="radiogroup"
+                        aria-label="Sıralama seçenekleri">
+                        <label class="filter-radio">
+                            <input type="radio" name="sort" value="rating" checked>
+                            <span class="filter-radio__mark"></span>
+                            <span class="filter-radio__text" data-i18n="sort_rating">En Yüksek Puanlı</span>
+                        </label>
+                        <label class="filter-radio">
+                            <input type="radio" name="sort" value="popular">
+                            <span class="filter-radio__mark"></span>
+                            <span class="filter-radio__text" data-i18n="sort_popular">En Popüler</span>
+                        </label>
+                        <label class="filter-radio">
+                            <input type="radio" name="sort" value="newest">
+                            <span class="filter-radio__mark"></span>
+                            <span class="filter-radio__text" data-i18n="sort_newest">En Yeni</span>
+                        </label>
+                        <label class="filter-radio">
+                            <input type="radio" name="sort" value="downloads">
+                            <span class="filter-radio__mark"></span>
+                            <span class="filter-radio__text" data-i18n="sort_downloads">En Çok İndirilen</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Apply Filters Button -->
+                <div class="sidebar__actions">
+                    <button class="btn btn--secondary btn--full" id="applyFilters" type="button">
+                        <span class="material-icons-round" aria-hidden="true">filter_list</span>
+                        <span data-i18n="filter_apply">Filtreleri Uygula</span>
+                    </button>
+                    <button class="btn btn--ghost btn--full" id="clearFilters" type="button">
+                        <span class="material-icons-round" aria-hidden="true">clear_all</span>
+                        <span data-i18n="filter_clear">Temizle</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Sidebar overlay for mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+        <!-- =================== CENTER FEED =================== -->
+        <main class="feed" id="mainFeed" role="main" aria-label="Not akışı">
+            <!-- Feed Header -->
+            <div class="feed__header">
+                <div class="feed__header-left">
+                    <h1 class="feed__title" data-i18n="feed_title">Keşfet</h1>
+                    <span class="feed__count" aria-live="polite" data-i18n="feed_count">437 not bulundu</span>
+                </div>
+                <div class="feed__header-right">
+                    <div class="feed__view-toggle" role="radiogroup" aria-label="Görünüm modu">
+                        <button class="feed__view-btn feed__view-btn--active" id="viewGrid" aria-label="Izgara görünümü"
+                            aria-pressed="true" type="button">
+                            <span class="material-icons-round" aria-hidden="true">grid_view</span>
+                        </button>
+                        <button class="feed__view-btn" id="viewList" aria-label="Liste görünümü" aria-pressed="false"
+                            type="button">
+                            <span class="material-icons-round" aria-hidden="true">view_list</span>
+                        </button>
+                    </div>
+                    <!-- Mobile filter button -->
+                    <button class="btn btn--icon btn--filter-mobile" id="mobileFilterBtn" aria-label="Filtreleri aç"
+                        type="button">
+                        <span class="material-icons-round" aria-hidden="true">tune</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Filters Tags -->
+            <div class="feed__active-filters" id="activeFilters" aria-label="Aktif filtreler">
+            </div>
+
+            <!-- Content Cards Grid -->
+            <div class="feed__grid" id="feedGrid">
+
+                <!-- Card 1 -->
+                <article class="card" tabindex="0" role="button" aria-label="Veri Yapıları ve Algoritmalar notu önizle"
+                    id="card-1" data-faculty="muhendislik" data-department="bilgisayar" data-course="cs201"
+                    data-difficulty="orta" data-type="dijital">
+                    <div class="card__header">
+                        <span class="card__badge card__badge--pdf" aria-label="PDF formatı">
+                            <span class="material-icons-round" aria-hidden="true">picture_as_pdf</span>
+                            PDF
+                        </span>
+                        <div class="card__actions">
+                            <button class="card__action-btn card__action-btn--fav" aria-label="Favorilere ekle"
+                                type="button" title="Favorilere Ekle">
+                                <span class="material-icons-round">bookmark_border</span>
+                            </button>
+                            <button class="card__action-btn card__action-btn--report" aria-label="İçeriği raporla"
+                                type="button" title="Raporla">
+                                <span class="material-icons-round">flag</span>
+                            </button>
+                            <span class="card__difficulty card__difficulty--intermediate"
+                                aria-label="Orta seviye" data-i18n="diff_intermediate" data-i18n-title="diff_intermediate_title">Orta</span>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <h2 class="card__title">Veri Yapıları ve Algoritmalar — Hafta 1-7 Özet</h2>
+                        <p class="card__course">
+                            <span class="material-icons-round" aria-hidden="true">class</span>
+                            CS201 — Bilgisayar Mühendisliği
+                        </p>
+                        <p class="card__topic">
+                            <span class="material-icons-round" aria-hidden="true">topic</span>
+                            Bağlı Listeler, Ağaçlar, Sıralama Algoritmaları
+                        </p>
+                    </div>
+                    <div class="card__footer">
+                        <div class="card__meta">
+                            <span class="card__meta-item" aria-label="Yüklenme tarihi: 12 Nisan 2026">
+                                <span class="material-icons-round" aria-hidden="true">calendar_today</span>
+                                12 Nis 2026
+                            </span>
+                            <span class="card__meta-item" aria-label="1.247 indirme">
+                                <span class="material-icons-round" aria-hidden="true">download</span>
+                                1.247
+                            </span>
+                        </div>
+                        <div class="card__rating" aria-label="Ortalama puan: 5 üzerinden 4.8">
+                            <div class="card__stars" aria-hidden="true">
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--half">star_half</span>
+                            </div>
+                            <span class="card__rating-value">4.8</span>
+                        </div>
+                    </div>
+                    <div class="card__hover-overlay" aria-hidden="true">
+                        <span class="material-icons-round">visibility</span>
+                        <span data-i18n="card_hover">Önizle</span>
+                    </div>
+                </article>
+
+                <!-- Card 2 -->
+                <article class="card" tabindex="0" role="button" aria-label="Lineer Cebir notu önizle" id="card-2"
+                    data-faculty="fen" data-department="makine" data-course="math201" data-difficulty="baslangic"
+                    data-type="elyazisi">
+                    <div class="card__header">
+                        <span class="card__badge card__badge--img" aria-label="Görsel formatı">
+                            <span class="material-icons-round" aria-hidden="true">image</span>
+                            JPG
+                        </span>
+                        <div class="card__actions">
+                            <button class="card__action-btn card__action-btn--fav" aria-label="Favorilere ekle"
+                                type="button" title="Favorilere Ekle">
+                                <span class="material-icons-round">bookmark_border</span>
+                            </button>
+                            <button class="card__action-btn card__action-btn--report" aria-label="İçeriği raporla"
+                                type="button" title="Raporla">
+                                <span class="material-icons-round">flag</span>
+                            </button>
+                            <span class="card__difficulty card__difficulty--beginner"
+                                aria-label="Başlangıç seviyesi" data-i18n="diff_beginner" data-i18n-title="diff_beginner_title">Başlangıç</span>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <h2 class="card__title">Lineer Cebir — Matris İşlemleri ve Determinant</h2>
+                        <p class="card__course">
+                            <span class="material-icons-round" aria-hidden="true">class</span>
+                            MATH201 — Matematik Bölümü
+                        </p>
+                        <p class="card__topic">
+                            <span class="material-icons-round" aria-hidden="true">topic</span>
+                            Matris çarpımı, Determinant hesaplama, Ters matris
+                        </p>
+                    </div>
+                    <div class="card__footer">
+                        <div class="card__meta">
+                            <span class="card__meta-item" aria-label="Yüklenme tarihi: 10 Nisan 2026">
+                                <span class="material-icons-round" aria-hidden="true">calendar_today</span>
+                                10 Nis 2026
+                            </span>
+                            <span class="card__meta-item" aria-label="832 indirme">
+                                <span class="material-icons-round" aria-hidden="true">download</span>
+                                832
+                            </span>
+                        </div>
+                        <div class="card__rating" aria-label="Ortalama puan: 5 üzerinden 4.5">
+                            <div class="card__stars" aria-hidden="true">
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--half">star_half</span>
+                            </div>
+                            <span class="card__rating-value">4.5</span>
+                        </div>
+                    </div>
+                    <div class="card__hover-overlay" aria-hidden="true">
+                        <span class="material-icons-round">visibility</span>
+                        <span data-i18n="card_hover">Önizle</span>
+                    </div>
+                </article>
+
+                <!-- Card 3 -->
+                <article class="card" tabindex="0" role="button" aria-label="Fizik I notu önizle" id="card-3"
+                    data-faculty="fen" data-department="insaat" data-course="phys101" data-difficulty="ileri"
+                    data-type="elyazisi">
+                    <div class="card__header">
+                        <span class="card__badge card__badge--pdf" aria-label="PDF formatı">
+                            <span class="material-icons-round" aria-hidden="true">picture_as_pdf</span>
+                            PDF
+                        </span>
+                        <div class="card__actions">
+                            <button class="card__action-btn card__action-btn--fav" aria-label="Favorilere ekle"
+                                type="button" title="Favorilere Ekle">
+                                <span class="material-icons-round">bookmark_border</span>
+                            </button>
+                            <button class="card__action-btn card__action-btn--report" aria-label="İçeriği raporla"
+                                type="button" title="Raporla">
+                                <span class="material-icons-round">flag</span>
+                            </button>
+                            <span class="card__difficulty card__difficulty--advanced"
+                                aria-label="İleri seviye" data-i18n="diff_advanced" data-i18n-title="diff_advanced_title">İleri</span>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <h2 class="card__title">Fizik I — Mekanik ve Termodinamik El Yazısı Notlar</h2>
+                        <p class="card__course">
+                            <span class="material-icons-round" aria-hidden="true">class</span>
+                            PHYS101 — Fizik Bölümü
+                        </p>
+                        <p class="card__topic">
+                            <span class="material-icons-round" aria-hidden="true">topic</span>
+                            Newton Yasaları, İş-Enerji Teoremi, Termodinamik
+                        </p>
+                    </div>
+                    <div class="card__footer">
+                        <div class="card__meta">
+                            <span class="card__meta-item" aria-label="Yüklenme tarihi: 8 Nisan 2026">
+                                <span class="material-icons-round" aria-hidden="true">calendar_today</span>
+                                8 Nis 2026
+                            </span>
+                            <span class="card__meta-item" aria-label="2.103 indirme">
+                                <span class="material-icons-round" aria-hidden="true">download</span>
+                                2.103
+                            </span>
+                        </div>
+                        <div class="card__rating" aria-label="Ortalama puan: 5 üzerinden 4.9">
+                            <div class="card__stars" aria-hidden="true">
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                            </div>
+                            <span class="card__rating-value">4.9</span>
+                        </div>
+                    </div>
+                    <div class="card__hover-overlay" aria-hidden="true">
+                        <span class="material-icons-round">visibility</span>
+                        <span data-i18n="card_hover">Önizle</span>
+                    </div>
+                </article>
+
+                <!-- Card 4 -->
+                <article class="card" tabindex="0" role="button" aria-label="Devre Analizi notu önizle" id="card-4"
+                    data-faculty="muhendislik" data-department="elektrik" data-course="ee201" data-difficulty="orta"
+                    data-type="dijital">
+                    <div class="card__header">
+                        <span class="card__badge card__badge--img" aria-label="PNG formatı">
+                            <span class="material-icons-round" aria-hidden="true">image</span>
+                            PNG
+                        </span>
+                        <div class="card__actions">
+                            <button class="card__action-btn card__action-btn--fav" aria-label="Favorilere ekle"
+                                type="button" title="Favorilere Ekle">
+                                <span class="material-icons-round">bookmark_border</span>
+                            </button>
+                            <button class="card__action-btn card__action-btn--report" aria-label="İçeriği raporla"
+                                type="button" title="Raporla">
+                                <span class="material-icons-round">flag</span>
+                            </button>
+                            <span class="card__difficulty card__difficulty--intermediate"
+                                aria-label="Orta seviye" data-i18n="diff_intermediate" data-i18n-title="diff_intermediate_title">Orta</span>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <h2 class="card__title">Devre Analizi — Kirchhoff Yasaları ve Thevenin Teoremi</h2>
+                        <p class="card__course">
+                            <span class="material-icons-round" aria-hidden="true">class</span>
+                            EE202 — Elektrik-Elektronik Müh.
+                        </p>
+                        <p class="card__topic">
+                            <span class="material-icons-round" aria-hidden="true">topic</span>
+                            KVL, KCL, Thevenin, Norton eşdeğer devreleri
+                        </p>
+                    </div>
+                    <div class="card__footer">
+                        <div class="card__meta">
+                            <span class="card__meta-item" aria-label="Yüklenme tarihi: 5 Nisan 2026">
+                                <span class="material-icons-round" aria-hidden="true">calendar_today</span>
+                                5 Nis 2026
+                            </span>
+                            <span class="card__meta-item" aria-label="654 indirme">
+                                <span class="material-icons-round" aria-hidden="true">download</span>
+                                654
+                            </span>
+                        </div>
+                        <div class="card__rating" aria-label="Ortalama puan: 5 üzerinden 4.2">
+                            <div class="card__stars" aria-hidden="true">
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--empty">star_border</span>
+                            </div>
+                            <span class="card__rating-value">4.2</span>
+                        </div>
+                    </div>
+                    <div class="card__hover-overlay" aria-hidden="true">
+                        <span class="material-icons-round">visibility</span>
+                        <span data-i18n="card_hover">Önizle</span>
+                    </div>
+                </article>
+
+                <!-- Card 5 -->
+                <article class="card" tabindex="0" role="button" aria-label="İstatistik notu önizle" id="card-5"
+                    data-faculty="isletme" data-department="bilgisayar" data-course="stat101"
+                    data-difficulty="baslangic" data-type="ozet">
+                    <div class="card__header">
+                        <span class="card__badge card__badge--pdf" aria-label="PDF formatı">
+                            <span class="material-icons-round" aria-hidden="true">picture_as_pdf</span>
+                            PDF
+                        </span>
+                        <div class="card__actions">
+                            <button class="card__action-btn card__action-btn--fav" aria-label="Favorilere ekle"
+                                type="button" title="Favorilere Ekle">
+                                <span class="material-icons-round">bookmark_border</span>
+                            </button>
+                            <button class="card__action-btn card__action-btn--report" aria-label="İçeriği raporla"
+                                type="button" title="Raporla">
+                                <span class="material-icons-round">flag</span>
+                            </button>
+                            <span class="card__difficulty card__difficulty--beginner"
+                                aria-label="Başlangıç seviyesi" data-i18n="diff_beginner" data-i18n-title="diff_beginner_title">Başlangıç</span>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <h2 class="card__title">İstatistik — Olasılık Dağılımları ve Hipotez Testi</h2>
+                        <p class="card__course">
+                            <span class="material-icons-round" aria-hidden="true">class</span>
+                            STAT101 — İşletme Fakültesi
+                        </p>
+                        <p class="card__topic">
+                            <span class="material-icons-round" aria-hidden="true">topic</span>
+                            Normal dağılım, Binom, Poisson, t-testi
+                        </p>
+                    </div>
+                    <div class="card__footer">
+                        <div class="card__meta">
+                            <span class="card__meta-item" aria-label="Yüklenme tarihi: 3 Nisan 2026">
+                                <span class="material-icons-round" aria-hidden="true">calendar_today</span>
+                                3 Nis 2026
+                            </span>
+                            <span class="card__meta-item" aria-label="1.890 indirme">
+                                <span class="material-icons-round" aria-hidden="true">download</span>
+                                1.890
+                            </span>
+                        </div>
+                        <div class="card__rating" aria-label="Ortalama puan: 5 üzerinden 4.6">
+                            <div class="card__stars" aria-hidden="true">
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--half">star_half</span>
+                            </div>
+                            <span class="card__rating-value">4.6</span>
+                        </div>
+                    </div>
+                    <div class="card__hover-overlay" aria-hidden="true">
+                        <span class="material-icons-round">visibility</span>
+                        <span data-i18n="card_hover">Önizle</span>
+                    </div>
+                </article>
+
+                <!-- Card 6 -->
+                <article class="card" tabindex="0" role="button" aria-label="Organik Kimya notu önizle" id="card-6"
+                    data-faculty="fen" data-department="makine" data-course="chem301" data-difficulty="ileri"
+                    data-type="slayt">
+                    <div class="card__header">
+                        <span class="card__badge card__badge--pdf" aria-label="PDF formatı">
+                            <span class="material-icons-round" aria-hidden="true">picture_as_pdf</span>
+                            PDF
+                        </span>
+                        <div class="card__actions">
+                            <button class="card__action-btn card__action-btn--fav" aria-label="Favorilere ekle"
+                                type="button" title="Favorilere Ekle">
+                                <span class="material-icons-round">bookmark_border</span>
+                            </button>
+                            <button class="card__action-btn card__action-btn--report" aria-label="İçeriği raporla"
+                                type="button" title="Raporla">
+                                <span class="material-icons-round">flag</span>
+                            </button>
+                            <span class="card__difficulty card__difficulty--advanced"
+                                aria-label="İleri seviye" data-i18n="diff_advanced" data-i18n-title="diff_advanced_title">İleri</span>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <h2 class="card__title">Organik Kimya — Fonksiyonel Gruplar ve Reaksiyon Mekanizmaları</h2>
+                        <p class="card__course">
+                            <span class="material-icons-round" aria-hidden="true">class</span>
+                            CHEM301 — Fen Fakültesi
+                        </p>
+                        <p class="card__topic">
+                            <span class="material-icons-round" aria-hidden="true">topic</span>
+                            Alkoller, Eterler, SN1/SN2 Reaksiyonları
+                        </p>
+                    </div>
+                    <div class="card__footer">
+                        <div class="card__meta">
+                            <span class="card__meta-item" aria-label="Yüklenme tarihi: 1 Nisan 2026">
+                                <span class="material-icons-round" aria-hidden="true">calendar_today</span>
+                                1 Nis 2026
+                            </span>
+                            <span class="card__meta-item" aria-label="543 indirme">
+                                <span class="material-icons-round" aria-hidden="true">download</span>
+                                543
+                            </span>
+                        </div>
+                        <div class="card__rating" aria-label="Ortalama puan: 5 üzerinden 4.3">
+                            <div class="card__stars" aria-hidden="true">
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--filled">star</span>
+                                <span class="material-icons-round star--empty">star_border</span>
+                            </div>
+                            <span class="card__rating-value">4.3</span>
+                        </div>
+                    </div>
+                    <div class="card__hover-overlay" aria-hidden="true">
+                        <span class="material-icons-round">visibility</span>
+                        <span data-i18n="card_hover">Önizle</span>
+                    </div>
+                </article>
+
+            </div>
+
+            <!-- Pagination -->
+            <nav class="pagination" aria-label="Sayfa gezintisi">
+                <button class="pagination__btn" disabled aria-label="Önceki sayfa" type="button">
+                    <span class="material-icons-round" aria-hidden="true">chevron_left</span>
+                </button>
+                <button class="pagination__num pagination__num--active" aria-label="Sayfa 1, mevcut sayfa"
+                    aria-current="page" type="button">1</button>
+                <button class="pagination__num" aria-label="Sayfa 2" type="button">2</button>
+                <button class="pagination__num" aria-label="Sayfa 3" type="button">3</button>
+                <span class="pagination__dots" aria-hidden="true">...</span>
+                <button class="pagination__num" aria-label="Sayfa 12" type="button">12</button>
+                <button class="pagination__btn" aria-label="Sonraki sayfa" type="button">
+                    <span class="material-icons-round" aria-hidden="true">chevron_right</span>
+                </button>
+            </nav>
+        </main>
+
+        <!-- =================== RIGHT SIDEBAR =================== -->
+        <aside class="panel" id="rightPanel" role="complementary" aria-label="Bildirimler ve trendler">
+
+            <!-- Notifications Section -->
+            <section class="panel__section" aria-labelledby="notifTitle">
+                <div class="panel__section-header">
+                    <h2 class="panel__section-title" id="notifTitle">
+                        <span class="material-icons-round" aria-hidden="true">notifications_active</span>
+                        <span data-i18n="panel_notifications">Bildirimler</span>
+                    </h2>
+                    <button class="panel__section-action" aria-label="Tüm bildirimleri gör" type="button" data-i18n="panel_see_all">Tümünü
+                        Gör</button>
+                </div>
+                <div class="panel__notif-list" role="list" aria-label="Son bildirimler">
+                    <div class="notif-item notif-item--unread" role="listitem">
+                        <div class="notif-item__icon notif-item__icon--like" aria-hidden="true">
+                            <span class="material-icons-round">thumb_up</span>
+                        </div>
+                        <div class="notif-item__content">
+                            <p class="notif-item__text"><strong>Ahmet K.</strong> notuna oy verdi.</p>
+                            <span class="notif-item__time">2 dakika önce</span>
+                        </div>
+                    </div>
+                    <div class="notif-item notif-item--unread" role="listitem">
+                        <div class="notif-item__icon notif-item__icon--download" aria-hidden="true">
+                            <span class="material-icons-round">file_download</span>
+                        </div>
+                        <div class="notif-item__content">
+                            <p class="notif-item__text"><strong>Elif S.</strong> notunu indirdi.</p>
+                            <span class="notif-item__time">15 dakika önce</span>
+                        </div>
+                    </div>
+                    <div class="notif-item notif-item--unread" role="listitem">
+                        <div class="notif-item__icon notif-item__icon--comment" aria-hidden="true">
+                            <span class="material-icons-round">comment</span>
+                        </div>
+                        <div class="notif-item__content">
+                            <p class="notif-item__text"><strong>Mehmet Y.</strong> yorum bıraktı: "Harika notlar,
+                                teşekkürler!"</p>
+                            <span class="notif-item__time">1 saat önce</span>
+                        </div>
+                    </div>
+                    <div class="notif-item" role="listitem">
+                        <div class="notif-item__icon notif-item__icon--star" aria-hidden="true">
+                            <span class="material-icons-round">star</span>
+                        </div>
+                        <div class="notif-item__content">
+                            <p class="notif-item__text">Notun <strong>"Haftalık En İyi"</strong> listesine eklendi!</p>
+                            <span class="notif-item__time">3 saat önce</span>
+                        </div>
+                    </div>
+                    <div class="notif-item" role="listitem">
+                        <div class="notif-item__icon notif-item__icon--system" aria-hidden="true">
+                            <span class="material-icons-round">campaign</span>
+                        </div>
+                        <div class="notif-item__content">
+                            <p class="notif-item__text">Yeni özellik: <strong>Grup çalışma alanları</strong> yakında!
+                            </p>
+                            <span class="notif-item__time">Dün</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Top Rated Section -->
+            <section class="panel__section" aria-labelledby="topRatedTitle">
+                <div class="panel__section-header">
+                    <h2 class="panel__section-title" id="topRatedTitle">
+                        <span class="material-icons-round" aria-hidden="true">emoji_events</span>
+                        <span data-i18n="panel_top_rated">En Çok Oy Alan</span>
+                    </h2>
+                </div>
+                <div class="panel__trend-list" role="list" aria-label="En çok oy alan notlar">
+                    <a href="#" class="trend-item" role="listitem">
+                        <span class="trend-item__rank">1</span>
+                        <div class="trend-item__content">
+                            <p class="trend-item__title">Algoritma Analizi — Final Özet</p>
+                            <div class="trend-item__meta">
+                                <span class="trend-item__stars" aria-label="4.9 puan">
+                                    <span class="material-icons-round" aria-hidden="true">star</span> 4.9
+                                </span>
+                                <span aria-label="3.241 indirme">
+                                    <span class="material-icons-round" aria-hidden="true">download</span> 3.241
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="trend-item" role="listitem">
+                        <span class="trend-item__rank">2</span>
+                        <div class="trend-item__content">
+                            <p class="trend-item__title">Kalkülüs II — Integral Teknikleri</p>
+                            <div class="trend-item__meta">
+                                <span class="trend-item__stars" aria-label="4.8 puan">
+                                    <span class="material-icons-round" aria-hidden="true">star</span> 4.8
+                                </span>
+                                <span aria-label="2.876 indirme">
+                                    <span class="material-icons-round" aria-hidden="true">download</span> 2.876
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="trend-item" role="listitem">
+                        <span class="trend-item__rank">3</span>
+                        <div class="trend-item__content">
+                            <p class="trend-item__title">Anayasa Hukuku — Temel Kavramlar</p>
+                            <div class="trend-item__meta">
+                                <span class="trend-item__stars" aria-label="4.8 puan">
+                                    <span class="material-icons-round" aria-hidden="true">star</span> 4.8
+                                </span>
+                                <span aria-label="2.654 indirme">
+                                    <span class="material-icons-round" aria-hidden="true">download</span> 2.654
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="trend-item" role="listitem">
+                        <span class="trend-item__rank">4</span>
+                        <div class="trend-item__content">
+                            <p class="trend-item__title">Anatomi — Kas-İskelet Sistemi</p>
+                            <div class="trend-item__meta">
+                                <span class="trend-item__stars" aria-label="4.7 puan">
+                                    <span class="material-icons-round" aria-hidden="true">star</span> 4.7
+                                </span>
+                                <span aria-label="2.102 indirme">
+                                    <span class="material-icons-round" aria-hidden="true">download</span> 2.102
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="trend-item" role="listitem">
+                        <span class="trend-item__rank">5</span>
+                        <div class="trend-item__content">
+                            <p class="trend-item__title">Makroekonomi — Para Politikası</p>
+                            <div class="trend-item__meta">
+                                <span class="trend-item__stars" aria-label="4.7 puan">
+                                    <span class="material-icons-round" aria-hidden="true">star</span> 4.7
+                                </span>
+                                <span aria-label="1.987 indirme">
+                                    <span class="material-icons-round" aria-hidden="true">download</span> 1.987
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Trending Section -->
+            <section class="panel__section" aria-labelledby="trendingTitle">
+                <div class="panel__section-header">
+                    <h2 class="panel__section-title" id="trendingTitle">
+                        <span class="material-icons-round" aria-hidden="true">trending_up</span>
+                        <span data-i18n="panel_trending">Öne Çıkanlar</span>
+                    </h2>
+                </div>
+                <div class="panel__trending-tags" aria-label="Trend konular">
+                    <a href="#" class="trending-tag">#VeriYapıları</a>
+                    <a href="#" class="trending-tag">#LineerCebir</a>
+                    <a href="#" class="trending-tag">#FinalÖzet</a>
+                    <a href="#" class="trending-tag">#Fizik101</a>
+                    <a href="#" class="trending-tag">#DevreDersi</a>
+                    <a href="#" class="trending-tag">#Anatomi</a>
+                    <a href="#" class="trending-tag">#Makroekonomi</a>
+                    <a href="#" class="trending-tag">#OrganikKimya</a>
+                </div>
+            </section>
+
+            <!-- Personalized Recommendations (F11) -->
+            <section class="panel__section" aria-labelledby="recsTitle">
+                <div class="panel__section-header">
+                    <h2 class="panel__section-title" id="recsTitle">
+                        <span class="material-icons-round" aria-hidden="true">auto_awesome</span>
+                        <span data-i18n="panel_recommended">Sana Özel</span>
+                    </h2>
+                </div>
+                <p class="panel__section-desc" data-i18n="panel_recommended_desc">Arama geçmişin ve favori konularına göre öneriler</p>
+                <div class="recs-list" role="list" aria-label="Kişiselleştirilmiş öneriler">
+                    <a href="#" class="rec-item" role="listitem">
+                        <div class="rec-item__icon" aria-hidden="true">
+                            <span class="material-icons-round">auto_stories</span>
+                        </div>
+                        <div class="rec-item__content">
+                            <p class="rec-item__title">Veri Tabanı Yönetimi — SQL Temelleri</p>
+                            <div class="rec-item__meta">
+                                <span>CS301</span>
+                                <span class="rec-item__match"><span class="material-icons-round">trending_up</span> %94
+                                    eşleşme</span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="rec-item" role="listitem">
+                        <div class="rec-item__icon" aria-hidden="true">
+                            <span class="material-icons-round">auto_stories</span>
+                        </div>
+                        <div class="rec-item__content">
+                            <p class="rec-item__title">Nesne Yönelimli Programlama — Java</p>
+                            <div class="rec-item__meta">
+                                <span>CS202</span>
+                                <span class="rec-item__match"><span class="material-icons-round">trending_up</span> %89
+                                    eşleşme</span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="rec-item" role="listitem">
+                        <div class="rec-item__icon" aria-hidden="true">
+                            <span class="material-icons-round">auto_stories</span>
+                        </div>
+                        <div class="rec-item__content">
+                            <p class="rec-item__title">Diferansiyel Denklemler — Serileri</p>
+                            <div class="rec-item__meta">
+                                <span>MATH301</span>
+                                <span class="rec-item__match"><span class="material-icons-round">trending_up</span> %82
+                                    eşleşme</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Favorites Section (F13) -->
+            <section class="panel__section" aria-labelledby="favoritesTitle">
+                <div class="panel__section-header">
+                    <h2 class="panel__section-title" id="favoritesTitle">
+                        <span class="material-icons-round" aria-hidden="true">bookmark</span>
+                        <span data-i18n="panel_favorites">Favorilerim</span>
+                    </h2>
+                    <button class="panel__section-action" aria-label="Tüm favorileri gör" type="button" data-i18n="panel_see_all_fav">Tümünü
+                        Gör</button>
+                </div>
+                <div class="favorites-list" id="favoritesList" role="list" aria-label="Favori notlar">
+                    <div class="favorites-empty" id="favoritesEmpty">
+                        <span class="material-icons-round" aria-hidden="true">bookmark_border</span>
+                        <p data-i18n="panel_favorites_empty">Henüz favori notun yok</p>
+                        <span class="favorites-empty__hint" data-i18n="panel_favorites_hint">Kartlardaki <span class="material-icons-round"
+                                style="font-size:16px;vertical-align:middle;">bookmark_border</span> ikonuna tıklayarak
+                            ekle</span>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <!-- ===================== UPLOAD MODAL ===================== -->
+    <div class="modal-overlay" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle"
+        hidden>
+        <div class="modal" role="document">
+            <div class="modal__header">
+                <h2 class="modal__title" id="uploadModalTitle">
+                    <span class="material-icons-round" aria-hidden="true">cloud_upload</span>
+                    <span data-i18n="upload_title">Dosya Yükle</span>
+                </h2>
+                <button class="modal__close" id="modalCloseBtn" aria-label="Modalı kapat" type="button">
+                    <span class="material-icons-round" aria-hidden="true">close</span>
+                </button>
+            </div>
+
+            <div class="modal__body">
+                <!-- Drag and Drop Zone -->
+                <div class="dropzone" id="dropzone" role="button" tabindex="0"
+                    aria-label="Dosyaları buraya sürükleyip bırakın veya tıklayıp seçin">
+                    <div class="dropzone__content" id="dropzoneContent">
+                        <div class="dropzone__icon" aria-hidden="true">
+                            <span class="material-icons-round">upload_file</span>
+                        </div>
+                        <p class="dropzone__text" data-i18n="upload_dropzone_text">Dosyaları buraya <strong>sürükleyip bırakın</strong></p>
+                        <p class="dropzone__subtext" data-i18n="upload_dropzone_subtext">veya seçmek için tıklayın</p>
+                        <div class="dropzone__formats" aria-label="Desteklenen dosya formatları">
+                            <span class="format-badge format-badge--pdf">
+                                <span class="material-icons-round" aria-hidden="true">picture_as_pdf</span>
+                                PDF
+                            </span>
+                            <span class="format-badge format-badge--png">
+                                <span class="material-icons-round" aria-hidden="true">image</span>
+                                PNG
+                            </span>
+                            <span class="format-badge format-badge--jpg">
+                                <span class="material-icons-round" aria-hidden="true">image</span>
+                                JPG
+                            </span>
+                        </div>
+                        <p class="dropzone__limit" data-i18n="upload_limit">Maksimum dosya boyutu: <strong>50MB</strong></p>
+                    </div>
+                    <input type="file" id="fileInput" class="dropzone__input" accept=".pdf,.png,.jpg,.jpeg" multiple
+                        aria-label="Dosya seçin" hidden>
+                </div>
+
+                <!-- Upload Progress Area -->
+                <div class="upload-list" id="uploadList" aria-label="Yükleme listesi" aria-live="polite">
+                    <!-- Files will be injected here via JS -->
+                </div>
+
+                <!-- Metadata Form (shown after file selected) -->
+                <form class="upload-form" id="uploadForm" hidden>
+                    <div class="form-group">
+                        <label for="noteTitle" class="form-label"><span data-i18n="upload_note_title">Not Başlığı</span> <span class="form-required"
+                                aria-label="zorunlu">*</span></label>
+                        <input type="text" id="noteTitle" class="form-input"
+                            placeholder="Örn: Veri Yapıları — Hafta 1-7 Özet" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="noteCourse" class="form-label"><span data-i18n="upload_course">Ders Adı</span> <span class="form-required"
+                                    aria-label="zorunlu">*</span></label>
+                            <input type="text" id="noteCourse" class="form-input" placeholder="Örn: CS201" data-i18n-placeholder="upload_course_ph" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="noteDifficulty" class="form-label" data-i18n="upload_difficulty">Zorluk Seviyesi</label>
+                            <select id="noteDifficulty" class="form-select">
+                                <option value="" data-i18n="opt_select">Seçiniz</option>
+                                <option value="baslangic" data-i18n="diff_beginner">Başlangıç</option>
+                                <option value="orta" data-i18n="diff_intermediate">Orta</option>
+                                <option value="ileri" data-i18n="diff_advanced">İleri</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="noteTopic" class="form-label" data-i18n="upload_topic">Konu</label>
+                        <input type="text" id="noteTopic" class="form-input" placeholder="Örn: Bağlı Listeler, Ağaçlar" data-i18n-placeholder="upload_topic_ph">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="noteFaculty" class="form-label" data-i18n="upload_faculty">Fakülte</label>
+                            <select id="noteFaculty" class="form-select">
+                                <option value="" data-i18n="upload_select">Seçiniz</option>
+                                <option value="muhendislik" data-i18n="faculty_engineering">Mühendislik Fakültesi</option>
+                                <option value="fen" data-i18n="faculty_science">Fen-Edebiyat Fakültesi</option>
+                                <option value="isletme" data-i18n="faculty_business">İşletme Fakültesi</option>
+                                <option value="hukuk" data-i18n="faculty_law">Hukuk Fakültesi</option>
+                                <option value="tip" data-i18n="faculty_medicine">Tıp Fakültesi</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="noteType" class="form-label" data-i18n="upload_note_type">Not Türü</label>
+                            <select id="noteType" class="form-select">
+                                <option value="" data-i18n="upload_select">Seçiniz</option>
+                                <option value="dijital" data-i18n="type_digital">Dijital Not</option>
+                                <option value="elyazisi" data-i18n="type_handwritten">El Yazısı</option>
+                                <option value="slayt" data-i18n="type_slide">Slayt / Sunum</option>
+                                <option value="ozet" data-i18n="type_summary">Ders Özeti</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal__footer">
+                <button class="btn btn--ghost" id="modalCancelBtn" type="button" data-i18n="upload_cancel">İptal</button>
+                <button class="btn btn--primary" id="modalSubmitBtn" type="button" disabled>
+                    <span class="material-icons-round" aria-hidden="true">cloud_upload</span>
+                    Yükle
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== PREVIEW MODAL ===================== -->
+    <div class="modal-overlay modal-overlay--preview" id="previewModal" role="dialog" aria-modal="true"
+        aria-labelledby="previewModalTitle" hidden>
+        <div class="modal modal--preview" role="document">
+            <div class="modal__header">
+                <h2 class="modal__title" id="previewModalTitle">
+                    <span class="material-icons-round" aria-hidden="true">visibility</span>
+                    <span id="previewTitleText" data-i18n="modal_preview_title">Önizleme</span>
+                </h2>
+                <button class="modal__close" id="previewCloseBtn" aria-label="Önizlemeyi kapat" type="button">
+                    <span class="material-icons-round" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <div class="modal__body modal__body--preview">
+                <div class="preview-placeholder" id="previewContent">
+                    <div class="preview-placeholder__doc">
+                        <span class="material-icons-round" aria-hidden="true">description</span>
+                        <div class="preview-placeholder__lines">
+                            <div class="preview-line preview-line--title"></div>
+                            <div class="preview-line"></div>
+                            <div class="preview-line"></div>
+                            <div class="preview-line preview-line--short"></div>
+                            <div class="preview-line"></div>
+                            <div class="preview-line preview-line--medium"></div>
+                            <div class="preview-line"></div>
+                            <div class="preview-line"></div>
+                            <div class="preview-line preview-line--short"></div>
+                        </div>
+                    </div>
+                    <p class="preview-placeholder__text" data-i18n="modal_preview_loading">Belge önizlemesi yükleniyor...</p>
+                </div>
+            </div>
+            <div class="modal__footer">
+                <div class="preview-meta">
+                    <span class="preview-meta__item" id="previewFormat">PDF</span>
+                    <span class="preview-meta__item" id="previewSize">2.4 MB</span>
+                </div>
+                <div class="preview-actions">
+                    <button class="btn btn--icon-ghost preview-action-btn" id="previewFavBtn" type="button"
+                        aria-label="Favorilere ekle" title="Favorilere Ekle">
+                        <span class="material-icons-round">bookmark_border</span>
+                    </button>
+                    <button class="btn btn--icon-ghost preview-action-btn" id="previewReportBtn" type="button"
+                        aria-label="İçeriği raporla" title="Raporla">
+                        <span class="material-icons-round">flag</span>
+                    </button>
+                    <button class="btn btn--primary" type="button">
+                        <span class="material-icons-round" aria-hidden="true">download</span>
+                        <span data-i18n="preview_download">İndir</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Rating Section + Anonymous Toggle (F34) -->
+            <div class="modal__rating">
+                <div class="rating__header">
+                    <h3 class="rating__title">
+                        <span class="material-icons-round" aria-hidden="true">star_rate</span>
+                        <span data-i18n="preview_rate_title">Bu Notu Puanla</span>
+                    </h3>
+                    <label class="rating__anon-toggle" title="Anonim olarak puanla" data-i18n-title="preview_anon_title">
+                        <input type="checkbox" id="anonRatingToggle">
+                        <span class="anon-toggle__switch"></span>
+                        <span class="anon-toggle__label">
+                            <span class="material-icons-round" aria-hidden="true">visibility_off</span>
+                            <span data-i18n="preview_anon_label">Anonim</span>
+                        </span>
+                    </label>
+                </div>
+                <div class="rating__body">
+                    <div class="rating__stars" id="ratingStars" role="radiogroup" aria-label="Not puanlama">
+                        <button class="rating__star" data-value="1" type="button" aria-label="1 yıldız">
+                            <span class="material-icons-round">star_border</span>
+                        </button>
+                        <button class="rating__star" data-value="2" type="button" aria-label="2 yıldız">
+                            <span class="material-icons-round">star_border</span>
+                        </button>
+                        <button class="rating__star" data-value="3" type="button" aria-label="3 yıldız">
+                            <span class="material-icons-round">star_border</span>
+                        </button>
+                        <button class="rating__star" data-value="4" type="button" aria-label="4 yıldız">
+                            <span class="material-icons-round">star_border</span>
+                        </button>
+                        <button class="rating__star" data-value="5" type="button" aria-label="5 yıldız">
+                            <span class="material-icons-round">star_border</span>
+                        </button>
+                    </div>
+                    <span class="rating__label" id="ratingLabel" data-i18n="preview_rate_label">Puanınızı seçin</span>
+                </div>
+                <div class="rating__submit-row" id="ratingSubmitRow" hidden>
+                    <span class="rating__info" id="ratingInfo"></span>
+                    <button class="btn btn--primary btn--sm" id="ratingSubmitBtn" type="button">
+                        <span class="material-icons-round" aria-hidden="true">send</span>
+                        <span data-i18n="preview_rate_btn">Puanla</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Comment Section (F12) -->
+            <div class="modal__comments">
+                <div class="comments__header">
+                    <h3 class="comments__title">
+                        <span class="material-icons-round" aria-hidden="true">forum</span>
+                        <span data-i18n="preview_comments_title">Yorumlar</span> <span class="comments__count" id="commentsCount">3</span>
+                    </h3>
+                </div>
+                <div class="comments__form">
+                    <div class="comment-input-wrap">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=notebazaar" alt="" width="32"
+                            height="32" class="comment__avatar">
+                        <input type="text" class="comment__input" id="commentInput" placeholder="Yorum yaz..."
+                            aria-label="Yorum yaz" data-i18n-placeholder="preview_comment_placeholder" data-i18n-title="preview_comment_placeholder">
+                        <button class="comment__send-btn" id="commentSendBtn" type="button" aria-label="Yorum gönder" data-i18n-title="preview_comment_send">
+                            <span class="material-icons-round">send</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="comments__list" id="commentsList" role="list" aria-label="Yorumlar">
+                    <div class="comment" role="listitem">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=ahmet" alt="Ahmet K." width="32"
+                            height="32" class="comment__avatar">
+                        <div class="comment__body">
+                            <div class="comment__header">
+                                <span class="comment__author">Ahmet K.</span>
+                                <span class="comment__time" data-i18n="time_2h">2 saat önce</span>
+                            </div>
+                            <p class="comment__text">Harika bir özet olmuş, özellikle ağaç yapıları kısmı çok anlaşılır.
+                                Teşekkürler! 🙏</p>
+                            <div class="comment__actions">
+                                <button type="button" class="comment__action"><span
+                                        class="material-icons-round">thumb_up</span> 12</button>
+                                <button type="button" class="comment__action"><span
+                                        class="material-icons-round">reply</span> <span data-i18n="comment_reply">Yanıtla</span></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="comment" role="listitem">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=elif" alt="Elif S." width="32"
+                            height="32" class="comment__avatar">
+                        <div class="comment__body">
+                            <div class="comment__header">
+                                <span class="comment__author">Elif S.</span>
+                                <span class="comment__time" data-i18n="time_5h">5 saat önce</span>
+                            </div>
+                            <p class="comment__text">Sorting bölümünde Quick Sort'un worst case analizi de eklenebilirdi
+                                ama yine de çok faydalı.</p>
+                            <div class="comment__actions">
+                                <button type="button" class="comment__action"><span
+                                        class="material-icons-round">thumb_up</span> 7</button>
+                                <button type="button" class="comment__action"><span
+                                        class="material-icons-round">reply</span> <span data-i18n="comment_reply">Yanıtla</span></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="comment" role="listitem">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=mehmet" alt="Mehmet Y." width="32"
+                            height="32" class="comment__avatar">
+                        <div class="comment__body">
+                            <div class="comment__header">
+                                <span class="comment__author">Mehmet Y.</span>
+                                <span class="comment__time" data-i18n="time_1d">1 gün önce</span>
+                            </div>
+                            <p class="comment__text">Final için tam biçilmiş kaftan, paylaştığın için teşekkürler 👍</p>
+                            <div class="comment__actions">
+                                <button type="button" class="comment__action"><span
+                                        class="material-icons-round">thumb_up</span> 23</button>
+                                <button type="button" class="comment__action"><span
+                                        class="material-icons-round">reply</span> <span data-i18n="comment_reply">Yanıtla</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== PROFILE MANAGEMENT MODAL (UC11, F25) ===================== -->
+    <div class="modal-overlay" id="profileModalOverlay" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-label="Profil Yönetimi">
+            <div class="modal__header">
+                <h2 class="modal__title">
+                    <span class="material-icons-round" aria-hidden="true">person</span>
+                    <span data-i18n="profile_title">Profil Yönetimi</span>
+                </h2>
+                <button class="modal__close" id="profileModalClose" aria-label="Kapat" type="button">
+                    <span class="material-icons-round" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <div class="modal__body">
+                <form class="profile-form" id="profileForm" novalidate>
+                    <div class="profile-form__avatar-section">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=notebazaar" alt="Profil Fotoğrafı"
+                            class="profile-form__avatar" id="profileAvatar" width="80" height="80">
+                        <button type="button" class="btn btn--secondary btn--sm" id="changeAvatarBtn">
+                            <span class="material-icons-round" aria-hidden="true">photo_camera</span>
+                            <span data-i18n="profile_avatar_change">Fotoğraf Değiştir</span>
+                        </button>
+                        <span class="profile-form__avatar-hint" data-i18n="profile_avatar_hint">JPG veya PNG, maks. 5MB</span>
+                    </div>
+                    <div class="auth-field">
+                        <label for="profileName" class="auth-field__label" data-i18n="profile_name">Ad Soyad</label>
+                        <div class="auth-field__input-wrap">
+                            <span class="material-icons-round auth-field__icon" aria-hidden="true">badge</span>
+                            <input type="text" id="profileName" class="auth-field__input" placeholder="Adınız Soyadınız"
+                                required>
+                        </div>
+                        <span class="auth-field__error" id="profileNameError" role="alert" aria-live="polite"></span>
+                    </div>
+                    <div class="auth-field">
+                        <label for="profileDepartment" class="auth-field__label" data-i18n="profile_dept">Bölüm</label>
+                        <div class="auth-field__input-wrap">
+                            <span class="material-icons-round auth-field__icon" aria-hidden="true">account_tree</span>
+                            <select id="profileDepartment" class="auth-field__input auth-field__select">
+                                <option value="" data-i18n="dept_select">Bölüm seçin</option>
+                                <option value="bilgisayar" data-i18n="dept_ce">Bilgisayar Mühendisliği</option>
+                                <option value="elektrik" data-i18n="dept_ee">Elektrik-Elektronik Müh.</option>
+                                <option value="makine" data-i18n="dept_me">Makine Mühendisliği</option>
+                                <option value="insaat" data-i18n="dept_ie">İnşaat Mühendisliği</option>
+                                <option value="matematik" data-i18n="dept_math">Matematik</option>
+                                <option value="fizik" data-i18n="dept_physics">Fizik</option>
+                                <option value="kimya" data-i18n="dept_chem">Kimya</option>
+                                <option value="isletme" data-i18n="dept_bus">İşletme</option>
+                                <option value="hukuk" data-i18n="dept_law">Hukuk</option>
+                                <option value="tip" data-i18n="dept_med">Tıp</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="auth-field">
+                        <label for="profileEmail" class="auth-field__label" data-i18n="profile_email">E-posta</label>
+                        <div class="auth-field__input-wrap">
+                            <span class="material-icons-round auth-field__icon" aria-hidden="true">mail</span>
+                            <input type="email" id="profileEmail" class="auth-field__input" disabled>
+                        </div>
+                    </div>
+                    <div class="auth-field">
+                        <label for="profileUniversity" class="auth-field__label" data-i18n="profile_university">Üniversite</label>
+                        <div class="auth-field__input-wrap">
+                            <span class="material-icons-round auth-field__icon" aria-hidden="true">school</span>
+                            <input type="text" id="profileUniversity" class="auth-field__input" disabled>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal__footer">
+                <button type="button" class="btn btn--ghost" id="profileCancelBtn" data-i18n="profile_cancel">İptal</button>
+                <button type="button" class="btn btn--primary" id="profileSaveBtn">
+                    <span class="material-icons-round" aria-hidden="true">save</span>
+                    <span data-i18n="profile_save">Değişiklikleri Kaydet</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== APPEARANCE MODAL ===================== -->
+    <div class="modal-overlay" id="petsModalOverlay" hidden>
+        <div class="modal modal--sm" role="dialog" aria-modal="true" aria-label="Evcil Hayvanlar">
+            <div class="modal__header">
+                <h2 class="modal__title">
+                    <span class="material-icons-round" aria-hidden="true">pets</span>
+                    <span data-i18n="pets_title">Evcil Hayvanlar</span>
+                </h2>
+                <button class="modal__close" id="petsModalClose" aria-label="Kapat" type="button">
+                    <span class="material-icons-round" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <div class="modal__body">
+                <div class="form-group">
+                    <label class="form-label" style="margin-bottom: var(--space-3);" data-i18n="pets_label">Ekran Evcil Hayvanları (Birden
+                        fazla seçilebilir)</label>
+                    <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="petSelection" value="dog">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="pet_dog">Köpek 🐕</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="petSelection" value="fox">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="pet_fox">Tilki 🦊</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="petSelection" value="crab">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="pet_crab">Yengeç 🦀</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="petSelection" value="snake">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="pet_snake">Yılan 🐍</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="petSelection" value="duck">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="pet_duck">Ördek 🦆</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="petSelection" value="totoro">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="pet_totoro">Totoro 🐾</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="petSelection" value="chicken">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="pet_chicken">Tavuk 🐔</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="petSelection" value="cat">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="pet_cat">Kedi 🐈</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="petSelection" value="horse">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="pet_horse">At 🐴</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="petSelection" value="monkey">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="pet_monkey">Maymun 🐒</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="petSelection" value="panda">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="pet_panda">Panda 🐼</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="petSelection" value="turtle">
+                            <span class="filter-checkbox__mark"></span>
+                            <span class="filter-checkbox__text" data-i18n="pet_turtle">Kaplumbağa 🐢</span>
+                        </label>
+                    </div>
+                    <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-3);" data-i18n="pets_desc">
+                        Ekranın altında size eşlik edecek dostlarınızı seçin (Piksel çizimler).</p>
+                </div>
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--primary btn--full" id="petsModalSaveBtn" type="button" data-i18n="pets_save">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== MY NOTES MODAL (UC12, F18, F19) ===================== -->
+    <div class="modal-overlay" id="myNotesModalOverlay" hidden>
+        <div class="modal modal--wide" role="dialog" aria-modal="true" aria-label="Notlarım">
+            <div class="modal__header">
+                <h2 class="modal__title">
+                    <span class="material-icons-round" aria-hidden="true">description</span>
+                    <span data-i18n="mynotes_title">Notlarım</span>
+                </h2>
+                <button class="modal__close" id="myNotesModalClose" aria-label="Kapat" type="button">
+                    <span class="material-icons-round" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <div class="modal__body">
+                <div class="my-notes" id="myNotesList">
+                    <div class="my-notes__item" data-note-id="user-note-1">
+                        <div class="my-notes__info">
+                            <span class="card__badge card__badge--pdf" aria-label="PDF"><span
+                                    class="material-icons-round" aria-hidden="true">picture_as_pdf</span> PDF</span>
+                            <div class="my-notes__details">
+                                <h3 class="my-notes__title">Veri Yapıları ve Algoritmalar — Hafta 1-7 Özet</h3>
+                                <p class="my-notes__meta">CS201 · Orta · 12 Nis 2026 · 1.247 indirme</p>
+                            </div>
+                        </div>
+                        <div class="my-notes__actions">
+                            <button class="btn btn--icon-ghost my-notes__edit-btn" aria-label="Düzenle" title="Düzenle"
+                                type="button">
+                                <span class="material-icons-round">edit</span>
+                            </button>
+                            <button class="btn btn--icon-ghost my-notes__delete-btn" aria-label="Sil" title="Sil"
+                                type="button">
+                                <span class="material-icons-round">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="my-notes__item" data-note-id="user-note-2">
+                        <div class="my-notes__info">
+                            <span class="card__badge card__badge--img" aria-label="JPG"><span
+                                    class="material-icons-round" aria-hidden="true">image</span> JPG</span>
+                            <div class="my-notes__details">
+                                <h3 class="my-notes__title">Lineer Cebir — Matris İşlemleri</h3>
+                                <p class="my-notes__meta">MATH201 · Başlangıç · 10 Nis 2026 · 832 indirme</p>
+                            </div>
+                        </div>
+                        <div class="my-notes__actions">
+                            <button class="btn btn--icon-ghost my-notes__edit-btn" aria-label="Düzenle" title="Düzenle"
+                                type="button">
+                                <span class="material-icons-round">edit</span>
+                            </button>
+                            <button class="btn btn--icon-ghost my-notes__delete-btn" aria-label="Sil" title="Sil"
+                                type="button">
+                                <span class="material-icons-round">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="my-notes__empty" id="myNotesEmpty" hidden>
+                        <span class="material-icons-round">note_add</span>
+                        <p data-i18n="mynotes_empty_1">Henüz not yüklemediniz.</p>
+                        <button type="button" class="btn btn--primary btn--sm" id="myNotesUploadBtn" data-i18n="mynotes_empty_btn">İlk Notunu
+                            Yükle</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== NOTE EDIT MODAL (F18) ===================== -->
+    <div class="modal-overlay" id="editNoteModalOverlay" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-label="Not Düzenle">
+            <div class="modal__header">
+                <h2 class="modal__title">
+                    <span class="material-icons-round" aria-hidden="true">edit</span>
+                    <span data-i18n="edit_modal_title">Not Bilgilerini Düzenle</span>
+                </h2>
+                <button class="modal__close" id="editNoteModalClose" aria-label="Kapat" type="button">
+                    <span class="material-icons-round" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <div class="modal__body">
+                <form class="upload-form" id="editNoteForm" novalidate
+                    style="margin-top:0;border-top:none;padding-top:0;">
+                    <input type="hidden" id="editNoteId">
+                    <div class="form-group">
+                        <label for="editNoteTitle" class="form-label"><span data-i18n="upload_title">Not Başlığı</span> <span class="form-required"
+                                aria-label="zorunlu">*</span></label>
+                        <input type="text" id="editNoteTitle" class="form-input"
+                            placeholder="Örn: Veri Yapıları — Hafta 1-7 Özet" data-i18n-placeholder="upload_title_ph" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editNoteCourse" class="form-label"><span data-i18n="upload_course">Ders Adı</span> <span class="form-required"
+                                    aria-label="zorunlu">*</span></label>
+                            <input type="text" id="editNoteCourse" class="form-input" placeholder="Örn: CS201" data-i18n-placeholder="upload_course_ph" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editNoteDifficulty" class="form-label" data-i18n="upload_difficulty">Zorluk Seviyesi</label>
+                            <select id="editNoteDifficulty" class="form-select">
+                                <option value="" data-i18n="opt_select">Seçiniz</option>
+                                <option value="baslangic" data-i18n="diff_beginner">Başlangıç</option>
+                                <option value="orta" data-i18n="diff_intermediate">Orta</option>
+                                <option value="ileri" data-i18n="diff_advanced">İleri</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="editNoteTopic" class="form-label" data-i18n="upload_topic">Konu</label>
+                        <input type="text" id="editNoteTopic" class="form-input"
+                            placeholder="Örn: Bağlı Listeler, Ağaçlar" data-i18n-placeholder="upload_topic_ph">
+                    </div>
+                </form>
+            </div>
+            <div class="modal__footer">
+                <button type="button" class="btn btn--ghost" id="editNoteCancelBtn" data-i18n="btn_cancel">İptal</button>
+                <button type="button" class="btn btn--primary" id="editNoteSaveBtn">
+                    <span class="material-icons-round" aria-hidden="true">save</span>
+                    <span data-i18n="btn_save">Değişiklikleri Kaydet</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== DELETE CONFIRMATION MODAL (F19) ===================== -->
+    <div class="modal-overlay" id="deleteConfirmModalOverlay" hidden>
+        <div class="modal modal--sm" role="alertdialog" aria-modal="true" aria-label="Silme Onayı">
+            <div class="modal__header">
+                <h2 class="modal__title">
+                    <span class="material-icons-round" aria-hidden="true"
+                        style="color: var(--color-error)">warning</span>
+                    <span data-i18n="delete_modal_title">Notu Sil</span>
+                </h2>
+                <button class="modal__close" id="deleteConfirmModalClose" aria-label="Kapat" type="button">
+                    <span class="material-icons-round" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <div class="modal__body">
+                <p style="text-align:center;color:var(--color-text-secondary);line-height:1.6;"><span data-i18n="delete_confirm_desc_1">Bu notu kalıcı olarak
+                    silmek istediğinize emin misiniz?</span><br><strong id="deleteNoteTitle"
+                        style="color:var(--color-text-primary)"></strong><br><br><span data-i18n="delete_confirm_desc_2">Bu işlem geri alınamaz.</span></p>
+            </div>
+            <div class="modal__footer" style="justify-content:center;">
+                <button type="button" class="btn btn--ghost" id="deleteCancelBtn" data-i18n="btn_cancel">İptal</button>
+                <button type="button" class="btn btn--primary" id="deleteConfirmBtn"
+                    style="background:var(--color-error);">
+                    <span class="material-icons-round" aria-hidden="true">delete_forever</span>
+                    <span data-i18n="btn_delete">Evet, Sil</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== PASSWORD RESET MODAL (UC4, F24, F42) ===================== -->
+    <div class="modal-overlay" id="resetPasswordModalOverlay" hidden>
+        <div class="modal modal--sm" role="dialog" aria-modal="true" aria-label="Şifre Sıfırlama">
+            <div class="modal__header">
+                <h2 class="modal__title">
+                    <span class="material-icons-round" aria-hidden="true">lock_reset</span>
+                    <span data-i18n="reset_modal_title">Şifre Sıfırlama</span>
+                </h2>
+                <button class="modal__close" id="resetPasswordModalClose" aria-label="Kapat" type="button">
+                    <span class="material-icons-round" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <div class="modal__body">
+                <div id="resetPasswordFormSection">
+                    <p style="color:var(--color-text-secondary);margin-bottom:var(--space-4);line-height:1.6;" data-i18n="reset_desc">Kayıtlı
+                        e-posta adresinizi girin. Şifre sıfırlama bağlantısı e-postanıza gönderilecektir. Bağlantı
+                        <strong>30 dakika</strong> geçerlidir.
+                    </p>
+                    <form id="resetPasswordForm" novalidate>
+                        <div class="auth-field">
+                            <label for="resetEmail" class="auth-field__label" data-i18n="reset_email_label">E-posta Adresi</label>
+                            <div class="auth-field__input-wrap">
+                                <span class="material-icons-round auth-field__icon" aria-hidden="true">mail</span>
+                                <input type="email" id="resetEmail" class="auth-field__input"
+                                    placeholder="ogrenci@universite.edu.tr" data-i18n-placeholder="reset_email_ph" required>
+                            </div>
+                            <span class="auth-field__error" id="resetEmailError" role="alert" aria-live="polite"></span>
+                        </div>
+                        <button type="submit" class="btn btn--primary btn--full" id="resetSubmitBtn"
+                            style="margin-top:var(--space-3);">
+                            <span class="material-icons-round" aria-hidden="true">send</span>
+                            <span data-i18n="reset_submit">Sıfırlama Bağlantısı Gönder</span>
+                        </button>
+                    </form>
+                </div>
+                <div id="resetPasswordSuccessSection" hidden style="text-align:center;padding:var(--space-6) 0;">
+                    <span class="material-icons-round"
+                        style="font-size:56px;color:var(--color-success);margin-bottom:var(--space-3);display:block;">mark_email_read</span>
+                    <h3 style="color:var(--color-text-primary);margin-bottom:var(--space-2);" data-i18n="reset_success_title">E-posta Gönderildi!</h3>
+                    <p style="color:var(--color-text-secondary);line-height:1.6;"><span data-i18n="reset_success_desc_1">Şifre sıfırlama bağlantısı</span><br><strong
+                            id="resetSentEmail" style="color:var(--color-accent);"></strong><br><span data-i18n="reset_success_desc_2">adresine gönderildi.
+                        Lütfen gelen kutunuzu kontrol edin.</span></p>
+                    <button type="button" class="btn btn--ghost" id="resetBackToLoginBtn"
+                        style="margin-top:var(--space-4);" data-i18n="reset_back_login">Giriş Ekranına Dön</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== EMAIL VERIFICATION MODAL (UC3, F28) ===================== -->
+    <div class="modal-overlay" id="emailVerifyModalOverlay" hidden>
+        <div class="modal modal--sm" role="dialog" aria-modal="true" aria-label="E-posta Doğrulama">
+            <div class="modal__header">
+                <h2 class="modal__title">
+                    <span class="material-icons-round" aria-hidden="true">mark_email_read</span>
+                    <span data-i18n="verify_title">E-posta Doğrulama</span>
+                </h2>
+                <button class="modal__close" id="emailVerifyModalClose" aria-label="Kapat" type="button">
+                    <span class="material-icons-round" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <div class="modal__body" style="text-align:center;padding:var(--space-6) var(--space-4);">
+                <div class="email-verify-animation" aria-hidden="true">
+                    <span class="material-icons-round"
+                        style="font-size:64px;color:var(--color-info);animation:pulse 2s ease-in-out infinite;">forward_to_inbox</span>
+                </div>
+                <h3 style="color:var(--color-text-primary);margin:var(--space-4) 0 var(--space-2);" data-i18n="verify_header">E-postanızı
+                    Doğrulayın</h3>
+                <p style="color:var(--color-text-secondary);line-height:1.6;margin-bottom:var(--space-4);"><span data-i18n="verify_desc_1">Hesabınızı
+                    aktifleştirmek için kayıt olduğunuz</span><br><strong id="verifyEmailAddress"
+                        style="color:var(--color-accent);"></strong><br><span data-i18n="verify_desc_2">adresine gönderilen doğrulama bağlantısına
+                    tıklayın.</span></p>
+                <div style="display:flex;gap:var(--space-2);justify-content:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn--secondary btn--sm" id="resendVerifyBtn">
+                        <span class="material-icons-round" aria-hidden="true">refresh</span>
+                        <span data-i18n="verify_resend">Tekrar Gönder</span>
+                    </button>
+                    <button type="button" class="btn btn--primary btn--sm" id="simulateVerifyBtn">
+                        <span class="material-icons-round" aria-hidden="true">check_circle</span>
+                        <span data-i18n="verify_simulate">Doğrulamayı Simüle Et</span>
+                    </button>
+                </div>
+                <p style="color:var(--color-text-muted);font-size:0.75rem;margin-top:var(--space-3);" data-i18n="verify_info">Doğrulama
+                    bağlantısı 30 dakika geçerlidir.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== ADMIN PANEL MODAL (UC14, UC15 - Mockup) ===================== -->
+    <div class="modal-overlay" id="adminModalOverlay" hidden>
+        <div class="modal modal--wide" role="dialog" aria-modal="true" aria-label="Yönetim Paneli">
+            <div class="modal__header">
+                <h2 class="modal__title">
+                    <span class="material-icons-round" aria-hidden="true">admin_panel_settings</span>
+                    Yönetim Paneli
+                </h2>
+                <button class="modal__close" id="adminModalClose" aria-label="Kapat" type="button">
+                    <span class="material-icons-round" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <div class="modal__body">
+                <div class="admin-tabs" role="tablist">
+                    <button class="admin-tab admin-tab--active" role="tab" data-admin-tab="reports">Raporlar <span
+                            class="admin-tab__badge">3</span></button>
+                    <button class="admin-tab" role="tab" data-admin-tab="users">Kullanıcılar</button>
+                </div>
+                <div class="admin-content" id="adminReportsContent">
+                    <div class="admin-report-item">
+                        <div class="admin-report-item__info">
+                            <span class="material-icons-round" style="color:var(--color-warning);">report</span>
+                            <div>
+                                <strong>"Fizik I — Mekanik" notunda telif hakkı ihlali</strong>
+                                <p style="color:var(--color-text-muted);font-size:0.8rem;">Raporlayan: Ahmet Y. · 2 saat
+                                    önce · Sebep: Telif Hakkı</p>
+                            </div>
+                        </div>
+                        <div class="admin-report-item__actions">
+                            <button class="btn btn--sm btn--ghost" type="button">Reddet</button>
+                            <button class="btn btn--sm btn--primary" type="button"
+                                style="background:var(--color-error);">İçeriği Kaldır</button>
+                        </div>
+                    </div>
+                    <div class="admin-report-item">
+                        <div class="admin-report-item__info">
+                            <span class="material-icons-round" style="color:var(--color-warning);">report</span>
+                            <div>
+                                <strong>"Organik Kimya" notunda uygunsuz içerik</strong>
+                                <p style="color:var(--color-text-muted);font-size:0.8rem;">Raporlayan: Elif K. · 5 saat
+                                    önce · Sebep: Uygunsuz İçerik</p>
+                            </div>
+                        </div>
+                        <div class="admin-report-item__actions">
+                            <button class="btn btn--sm btn--ghost" type="button">Reddet</button>
+                            <button class="btn btn--sm btn--primary" type="button"
+                                style="background:var(--color-error);">İçeriği Kaldır</button>
+                        </div>
+                    </div>
+                    <div class="admin-report-item">
+                        <div class="admin-report-item__info">
+                            <span class="material-icons-round" style="color:var(--color-warning);">report</span>
+                            <div>
+                                <strong>Spam yorum: "İstatistik" notu altında</strong>
+                                <p style="color:var(--color-text-muted);font-size:0.8rem;">Raporlayan: Sude T. · 1 gün
+                                    önce · Sebep: Spam</p>
+                            </div>
+                        </div>
+                        <div class="admin-report-item__actions">
+                            <button class="btn btn--sm btn--ghost" type="button">Reddet</button>
+                            <button class="btn btn--sm btn--primary" type="button"
+                                style="background:var(--color-error);">Yorumu Kaldır</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-content" id="adminUsersContent" hidden>
+                    <table class="admin-users-table">
+                        <thead>
+                            <tr>
+                                <th>Kullanıcı</th>
+                                <th>E-posta</th>
+                                <th>Durum</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Ahmet Yılmaz</td>
+                                <td>ahmet@itu.edu.tr</td>
+                                <td><span class="admin-status admin-status--active">Aktif</span></td>
+                                <td><button class="btn btn--sm btn--ghost" type="button">Askıya Al</button></td>
+                            </tr>
+                            <tr>
+                                <td>Elif Kaya</td>
+                                <td>elif@boun.edu.tr</td>
+                                <td><span class="admin-status admin-status--active">Aktif</span></td>
+                                <td><button class="btn btn--sm btn--ghost" type="button">Askıya Al</button></td>
+                            </tr>
+                            <tr>
+                                <td>Mehmet Demir</td>
+                                <td>mehmet@metu.edu.tr</td>
+                                <td><span class="admin-status admin-status--suspended">Askıda</span></td>
+                                <td><button class="btn btn--sm btn--primary" type="button">Aktifleştir</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== AUTH MODAL (shown if not logged in) ===================== -->
+    <div class="auth-modal-overlay" id="authModalOverlay" hidden>
+        <div class="auth-bg" aria-hidden="true">
+            <div class="auth-bg__orb auth-bg__orb--1"></div>
+            <div class="auth-bg__orb auth-bg__orb--2"></div>
+            <div class="auth-bg__orb auth-bg__orb--3"></div>
+        </div>
+        <div class="auth" role="dialog" aria-modal="true" aria-label="Giriş yap veya kayıt ol">
+            <div class="auth__container">
+
+                <!-- Left — Branding Panel -->
+                <div class="auth__brand" aria-hidden="true" style="position:relative;">
+                    <button class="lang-toggle auth__lang-toggle" id="authLangToggleBtn" aria-label="Dil değiştir" type="button" title="TR / EN">
+                        <span class="material-icons-round lang-toggle__icon">translate</span>
+                        <span class="lang-toggle__label" id="authLangLabel">TR</span>
+                    </button>
+                    <div class="auth__brand-inner">
+                        <div class="auth__brand-logo">
+                            <span class="navbar__logo-icon">
+                                <span class="material-icons-round">auto_stories</span>
+                            </span>
+                            <span class="navbar__logo-text">Note<span class="navbar__logo-accent">Bazaar</span></span>
+                        </div>
+                        <h2 class="auth__brand-title" data-i18n="auth_brand_title">Akademik notlarını<br>paylaş, keşfet, başar.</h2>
+                        <p class="auth__brand-desc" data-i18n="auth_brand_desc">Üniversite öğrencileri için tasarlanmış güvenli not paylaşım
+                            platformu. Binlerce ders notu, özet ve sunum seni bekliyor.</p>
+                        <div class="auth__brand-stats">
+                            <div class="auth__stat">
+                                <span class="auth__stat-num">12.400+</span>
+                                <span class="auth__stat-label" data-i18n="auth_stat_notes">Not Paylaşıldı</span>
+                            </div>
+                            <div class="auth__stat">
+                                <span class="auth__stat-num">5.200+</span>
+                                <span class="auth__stat-label" data-i18n="auth_stat_students">Aktif Öğrenci</span>
+                            </div>
+                            <div class="auth__stat">
+                                <span class="auth__stat-num">48</span>
+                                <span class="auth__stat-label" data-i18n="auth_stat_unis">Üniversite</span>
+                            </div>
+                        </div>
+                        <div class="auth__brand-features">
+                            <div class="auth__feature">
+                                <span class="material-icons-round">verified_user</span>
+                                <span data-i18n="auth_feat_edu">Sadece .edu uzantılı e-postalar</span>
+                            </div>
+                            <div class="auth__feature">
+                                <span class="material-icons-round">lock</span>
+                                <span data-i18n="auth_feat_secure">Güvenli ve özel akademik alan</span>
+                            </div>
+                            <div class="auth__feature">
+                                <span class="material-icons-round">groups</span>
+                                <span data-i18n="auth_feat_community">Üniversite topluluğuna katıl</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right — Auth Forms -->
+                <div class="auth__forms">
+                    <div class="auth__tabs" role="tablist" aria-label="Kimlik doğrulama seçenekleri">
+                        <button class="auth__tab auth__tab--active" id="tabLogin" role="tab" aria-selected="true"
+                            aria-controls="panelLogin" type="button" data-i18n="auth_login_title">Giriş Yap</button>
+                        <button class="auth__tab" id="tabRegister" role="tab" aria-selected="false"
+                            aria-controls="panelRegister" type="button" data-i18n="auth_register_title">Kayıt Ol</button>
+                        <div class="auth__tab-indicator" id="tabIndicator"></div>
+                    </div>
+
+                    <!-- LOGIN FORM -->
+                    <div class="auth__panel" id="panelLogin" role="tabpanel" aria-labelledby="tabLogin">
+                        <div class="auth__panel-header">
+                            <h2 class="auth__panel-title" data-i18n="auth_login_welcome">Hoş Geldin 👋</h2>
+                        </div>
+                        <form class="auth__form" id="loginForm" novalidate>
+                            <div class="auth-field">
+                                <label for="loginEmail" class="auth-field__label" data-i18n="auth_email">E-posta Adresi</label>
+                                <div class="auth-field__input-wrap">
+                                    <span class="material-icons-round auth-field__icon" aria-hidden="true">mail</span>
+                                    <input type="email" id="loginEmail" class="auth-field__input"
+                                        placeholder="ogrenci@universite.edu.tr" required autocomplete="email">
+                                </div>
+                                <span class="auth-field__error" id="loginEmailError" role="alert"
+                                    aria-live="polite"></span>
+                            </div>
+                            <div class="auth-field">
+                                <label for="loginPassword" class="auth-field__label" data-i18n="auth_pass">Şifre</label>
+                                <div class="auth-field__input-wrap">
+                                    <span class="material-icons-round auth-field__icon" aria-hidden="true">lock</span>
+                                    <input type="password" id="loginPassword" class="auth-field__input"
+                                        placeholder="••••••••" required minlength="8" autocomplete="current-password">
+                                    <button type="button" class="auth-field__toggle" id="loginPasswordToggle"
+                                        aria-label="Şifreyi göster" tabindex="-1">
+                                        <span class="material-icons-round">visibility_off</span>
+                                    </button>
+                                </div>
+                                <span class="auth-field__error" id="loginPasswordError" role="alert"
+                                    aria-live="polite"></span>
+                            </div>
+                            <div class="auth__options">
+                                <label class="auth-checkbox">
+                                    <input type="checkbox" id="rememberMe">
+                                    <span class="auth-checkbox__mark"></span>
+                                    <span class="auth-checkbox__text" data-i18n="auth_remember">Beni hatırla</span>
+                                </label>
+                                <a href="#" class="auth__forgot-link" data-i18n="auth_forgot">Şifremi unuttum</a>
+                            </div>
+                            <button type="submit" class="btn btn--primary btn--full auth__submit" id="loginSubmit" data-i18n="auth_login_btn">Giriş
+                                Yap</button>
+                        </form>
+                        <div class="auth__divider"><span data-i18n="auth_or">veya</span></div>
+                        <div class="auth__social">
+                            <button type="button" class="auth__social-btn" aria-label="Google ile giriş yap">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path
+                                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
+                                        fill="#4285F4" />
+                                    <path
+                                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                                        fill="#34A853" />
+                                    <path
+                                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                                        fill="#FBBC05" />
+                                    <path
+                                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                                        fill="#EA4335" />
+                                </svg>
+                                <span data-i18n="auth_google">Google ile Giriş</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- REGISTER FORM -->
+                    <div class="auth__panel auth__panel--hidden" id="panelRegister" role="tabpanel"
+                        aria-labelledby="tabRegister" hidden>
+                        <div class="auth__panel-header">
+                            <h2 class="auth__panel-title" data-i18n="auth_reg_welcome">Topluluğa Katıl 🎓</h2>
+                            <p class="auth__panel-desc" data-i18n="auth_reg_desc">Üniversite (<code>.edu</code>) e-posta adresin ile ücretsiz
+                                kayıt ol</p>
+                        </div>
+                        <form class="auth__form" id="registerForm" novalidate>
+                            <div class="auth-field">
+                                <label for="regName" class="auth-field__label"><span data-i18n="auth_reg_name_label">Ad Soyad</span> <span
+                                        class="form-required">*</span></label>
+                                <div class="auth-field__input-wrap">
+                                    <span class="material-icons-round auth-field__icon" aria-hidden="true">person</span>
+                                    <input type="text" id="regName" class="auth-field__input"
+                                        placeholder="Adınız Soyadınız" data-i18n-placeholder="auth_reg_name_ph" required autocomplete="name">
+                                </div>
+                                <span class="auth-field__error" id="regNameError" role="alert"
+                                    aria-live="polite"></span>
+                            </div>
+                            <div class="auth-field">
+                                <label for="regEmail" class="auth-field__label" data-i18n="auth_reg_email_label">Üniversite E-postası <span
+                                        class="form-required">*</span></label>
+                                <div class="auth-field__input-wrap">
+                                    <span class="material-icons-round auth-field__icon" aria-hidden="true">mail</span>
+                                    <input type="email" id="regEmail" class="auth-field__input"
+                                        placeholder="ogrenci@universite.edu.tr" data-i18n-placeholder="auth_reg_email_ph" required autocomplete="email"
+                                        aria-describedby="regEmailHint">
+                                    <span class="auth-field__status" id="regEmailStatus" aria-hidden="true"></span>
+                                </div>
+                                <span class="auth-field__hint" id="regEmailHint" data-i18n="auth_reg_email_hint">
+                                    <span class="material-icons-round"
+                                        style="font-size:14px;vertical-align:middle;">info</span>
+                                    Sadece <strong>.edu</strong> veya <strong>.edu.tr</strong> uzantılı e-postalar kabul
+                                    edilir
+                                </span>
+                                <span class="auth-field__error" id="regEmailError" role="alert"
+                                    aria-live="polite"></span>
+                            </div>
+                            <div class="auth-field">
+                                <label for="regUniversity" class="auth-field__label" data-i18n="auth_reg_uni_label">Üniversite</label>
+                                <div class="auth-field__input-wrap">
+                                    <span class="material-icons-round auth-field__icon" aria-hidden="true">school</span>
+                                    <select id="regUniversity" class="auth-field__input auth-field__select">
+                                        <option value="" data-i18n="auth_reg_uni_ph">Üniversitenizi seçin</option>
+                                        <option value="itu">İstanbul Teknik Üniversitesi</option>
+                                        <option value="boun">Boğaziçi Üniversitesi</option>
+                                        <option value="metu">Orta Doğu Teknik Üniversitesi</option>
+                                        <option value="hacettepe">Hacettepe Üniversitesi</option>
+                                        <option value="ankara">Ankara Üniversitesi</option>
+                                        <option value="ege">Ege Üniversitesi</option>
+                                        <option value="deu">Dokuz Eylül Üniversitesi</option>
+                                        <option value="ytu">Yıldız Teknik Üniversitesi</option>
+                                        <option value="other" data-i18n="auth_reg_uni_other">Diğer</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="auth-field">
+                                <label for="regPassword" class="auth-field__label" data-i18n="auth_reg_pass_label">Şifre <span
+                                        class="form-required">*</span></label>
+                                <div class="auth-field__input-wrap">
+                                    <span class="material-icons-round auth-field__icon" aria-hidden="true">lock</span>
+                                    <input type="password" id="regPassword" class="auth-field__input"
+                                        placeholder="En az 8 karakter" data-i18n-placeholder="auth_reg_pass_ph" required minlength="8"
+                                        autocomplete="new-password">
+                                    <button type="button" class="auth-field__toggle" id="regPasswordToggle"
+                                        aria-label="Şifreyi göster" tabindex="-1">
+                                        <span class="material-icons-round">visibility_off</span>
+                                    </button>
+                                </div>
+                                <div class="password-strength" id="passwordStrength" aria-label="Şifre güçlülüğü">
+                                    <div class="password-strength__bar">
+                                        <div class="password-strength__fill" id="strengthFill"></div>
+                                    </div>
+                                    <span class="password-strength__text" id="strengthText"></span>
+                                </div>
+                                <span class="auth-field__error" id="regPasswordError" role="alert"
+                                    aria-live="polite"></span>
+                            </div>
+                            <div class="auth-field">
+                                <label for="regPasswordConfirm" class="auth-field__label" data-i18n="auth_reg_pass_conf_label">Şifre Tekrar <span
+                                        class="form-required">*</span></label>
+                                <div class="auth-field__input-wrap">
+                                    <span class="material-icons-round auth-field__icon" aria-hidden="true">lock</span>
+                                    <input type="password" id="regPasswordConfirm" class="auth-field__input"
+                                        placeholder="Şifreyi tekrar girin" data-i18n-placeholder="auth_reg_pass_conf_ph" required minlength="8"
+                                        autocomplete="new-password">
+                                </div>
+                                <span class="auth-field__error" id="regPasswordConfirmError" role="alert"
+                                    aria-live="polite"></span>
+                            </div>
+                            <label class="auth-checkbox" style="margin-bottom: var(--space-4);">
+                                <input type="checkbox" id="agreeTerms" required>
+                                <span class="auth-checkbox__mark"></span>
+                                <span class="auth-checkbox__text" data-i18n="auth_reg_terms"><a href="#" class="auth__link">Kullanım Şartları</a>
+                                    ve <a href="#" class="auth__link">Gizlilik Politikası</a>'nı kabul ediyorum</span>
+                            </label>
+                            <button type="submit" class="btn btn--primary btn--full auth__submit"
+                                id="registerSubmit" data-i18n="auth_register_btn">Kayıt Ol</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== TOOLS DRAWER ===================== -->
+    <div class="tools-drawer" id="toolsDrawer" aria-label="Araçlar Çekmecesi">
+        <!-- Central Trigger -->
+        <button class="tools-drawer__trigger" id="toolsTrigger" type="button" aria-label="Araçları aç" title="Araçlar">
+            <span class="tools-drawer__trigger-icon material-icons-round">widgets</span>
+            <span class="tools-drawer__trigger-pulse" aria-hidden="true"></span>
+        </button>
+
+        <!-- Drawer Backdrop (click to close) -->
+        <div class="tools-drawer__backdrop" id="toolsBackdrop" aria-hidden="true"></div>
+
+        <!-- Drawer Panel -->
+        <div class="tools-drawer__panel" id="toolsPanel" hidden>
+            <div class="tools-drawer__header">
+                <span class="tools-drawer__title">
+                    <span class="material-icons-round">apps</span>
+                    <span data-i18n="drawer_tools">Araç Kutusu</span>
+                </span>
+                <button class="tools-drawer__close" id="toolsDrawerClose" type="button" aria-label="Kapat">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+            
+            <div class="tools-drawer__grid">
+                <!-- Item 1: Radio -->
+                <button class="tools-drawer__item" id="toolsItemRadio" data-action="radio" type="button" title="Çalışma Radyosu">
+                    <span class="tools-drawer__item-icon material-icons-round">radio</span>
+                    <span class="tools-drawer__item-label" data-i18n="drawer_radio">Radyo</span>
+                </button>
+
+                <!-- Item 2: Timer -->
+                <button class="tools-drawer__item" id="toolsItemPomodoro" data-action="pomodoro" type="button" title="Zamanlayıcı">
+                    <span class="tools-drawer__item-icon material-icons-round">timer</span>
+                    <span class="tools-drawer__item-label" data-i18n="drawer_timer">Zamanlayıcı</span>
+                </button>
+
+                <!-- Item 3: Bookmarks -->
+                <button class="tools-drawer__item" id="toolsItemBookmarks" data-action="bookmarks" type="button" title="Favorilerim">
+                    <span class="tools-drawer__item-icon material-icons-round">bookmark</span>
+                    <span class="tools-drawer__item-label" data-i18n="drawer_bookmarks">Favoriler</span>
+                </button>
+
+                <!-- Item 4: Quick Settings -->
+                <button class="tools-drawer__item" id="toolsItemSettings" data-action="settings" type="button" title="Hızlı Ayarlar">
+                    <span class="tools-drawer__item-icon material-icons-round">tune</span>
+                    <span class="tools-drawer__item-label" data-i18n="drawer_settings">Ayarlar</span>
+                </button>
+
+                <!-- Item 5: Pets -->
+                <button class="tools-drawer__item" id="toolsItemPets" data-action="pets" type="button" title="Evcil Hayvanlar">
+                    <span class="tools-drawer__item-icon material-icons-round">pets</span>
+                    <span class="tools-drawer__item-label" data-i18n="drawer_pets">Evcil</span>
+                </button>
+
+                <!-- Item 6: Calculator -->
+                <button class="tools-drawer__item" id="toolsItemCalculator" data-action="calculator" type="button" title="Hesap Makinesi">
+                    <span class="tools-drawer__item-icon material-icons-round">calculate</span>
+                    <span class="tools-drawer__item-label" data-i18n="drawer_calc">Hesap Mak.</span>
+                </button>
+
+                <!-- Item 7: To-Do List -->
+                <button class="tools-drawer__item" id="toolsItemTodo" data-action="todo" type="button" title="Yapılacaklar">
+                    <span class="tools-drawer__item-icon material-icons-round">checklist</span>
+                    <span class="tools-drawer__item-label" data-i18n="drawer_todo">Yapılacak</span>
+                </button>
+
+                <!-- Item 8: Sticky Notes -->
+                <button class="tools-drawer__item" id="toolsItemStickyNotes" data-action="stickynotes" type="button" title="Yapışkan Notlar">
+                    <span class="tools-drawer__item-icon material-icons-round">sticky_note_2</span>
+                    <span class="tools-drawer__item-label" data-i18n="drawer_stickynotes">Yapışkan Not</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== TODO LIST WIDGET ===================== -->
+    <div class="todo-widget" id="todoWidget" aria-label="Yapılacaklar Listesi" hidden>
+        <div class="todo__header">
+            <button class="widget__back" data-widget="todo" aria-label="Geri Dön" type="button">
+                <span class="material-icons-round">arrow_back</span>
+            </button>
+            <div class="todo__title">
+                <span class="material-icons-round todo__header-icon">checklist</span>
+                <span data-i18n="todo_title">Yapılacaklar</span>
+            </div>
+            <button class="todo__close" id="todoClose" type="button" aria-label="Kapat" data-i18n-title="btn_close">
+                <span class="material-icons-round">close</span>
+            </button>
+        </div>
+
+        <div class="todo__body">
+            <!-- Add new task input -->
+            <div class="todo__add-form">
+                <input type="text" id="todoInput" class="todo__input" placeholder="Yeni görev ekle..." 
+                    data-i18n-placeholder="todo_input_placeholder" aria-label="Yeni görev" maxlength="120">
+                <button class="todo__add-btn" id="todoAddBtn" type="button" aria-label="Görev ekle">
+                    <span class="material-icons-round">add</span>
+                </button>
+            </div>
+
+            <!-- Filter tabs -->
+            <div class="todo__filters" id="todoFilters">
+                <button class="todo__filter-btn active" data-filter="all" data-i18n="todo_filter_all">Tümü</button>
+                <button class="todo__filter-btn" data-filter="active" data-i18n="todo_filter_active">Aktif</button>
+                <button class="todo__filter-btn" data-filter="completed" data-i18n="todo_filter_done">Tamamlanan</button>
+            </div>
+
+            <!-- Task list -->
+            <div class="todo__list" id="todoList" aria-label="Görev listesi" role="list">
+                <!-- Tasks will be injected via JS -->
+            </div>
+
+            <!-- Empty state -->
+            <div class="todo__empty" id="todoEmpty">
+                <span class="material-icons-round todo__empty-icon">task_alt</span>
+                <p data-i18n="todo_empty">Henüz görev eklenmedi</p>
+                <span class="todo__empty-hint" data-i18n="todo_empty_hint">Yukarıdaki alandan yeni görev ekleyin</span>
+            </div>
+
+            <!-- Footer with counter & clear -->
+            <div class="todo__footer" id="todoFooter">
+                <span class="todo__counter" id="todoCounter"></span>
+                <button class="todo__clear-btn" id="todoClearCompleted" type="button" data-i18n="todo_clear_done">Tamamlananları Temizle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== STICKY NOTES MANAGER ===================== -->
+    <div class="sticky-manager" id="stickyManager" aria-label="Yapışkan Notlar Yöneticisi" hidden>
+        <div class="sticky-manager__header">
+            <button class="widget__back" data-widget="stickynotes" aria-label="Geri Dön" type="button">
+                <span class="material-icons-round">arrow_back</span>
+            </button>
+            <div class="sticky-manager__title">
+                <span class="material-icons-round sticky-manager__header-icon">sticky_note_2</span>
+                <span data-i18n="sticky_title">Yapışkan Notlar</span>
+            </div>
+            <button class="sticky-manager__close" id="stickyManagerClose" type="button" aria-label="Kapat">
+                <span class="material-icons-round">close</span>
+            </button>
+        </div>
+
+        <div class="sticky-manager__body">
+            <!-- Add new note form -->
+            <div class="sticky-manager__add-form">
+                <!-- Color picker -->
+                <div class="sticky-manager__colors" id="stickyColorPicker">
+                    <button class="sticky-color-btn sticky-color-btn--active" data-color="yellow" type="button" aria-label="Sarı" title="Sarı">
+                        <span class="sticky-color-swatch" style="--sc: #fef08a;"></span>
+                    </button>
+                    <button class="sticky-color-btn" data-color="pink" type="button" aria-label="Pembe" title="Pembe">
+                        <span class="sticky-color-swatch" style="--sc: #fda4af;"></span>
+                    </button>
+                    <button class="sticky-color-btn" data-color="blue" type="button" aria-label="Mavi" title="Mavi">
+                        <span class="sticky-color-swatch" style="--sc: #93c5fd;"></span>
+                    </button>
+                    <button class="sticky-color-btn" data-color="green" type="button" aria-label="Yeşil" title="Yeşil">
+                        <span class="sticky-color-swatch" style="--sc: #86efac;"></span>
+                    </button>
+                    <button class="sticky-color-btn" data-color="purple" type="button" aria-label="Mor" title="Mor">
+                        <span class="sticky-color-swatch" style="--sc: #c4b5fd;"></span>
+                    </button>
+                    <button class="sticky-color-btn" data-color="orange" type="button" aria-label="Turuncu" title="Turuncu">
+                        <span class="sticky-color-swatch" style="--sc: #fdba74;"></span>
+                    </button>
+                </div>
+
+                <!-- Shape picker -->
+                <div class="sticky-manager__shapes" id="stickyShapePicker">
+                    <button class="sticky-shape-btn sticky-shape-btn--active" data-shape="square" type="button" title="Kare">
+                        <span class="sticky-shape-preview sticky-shape-preview--square"></span>
+                        <span class="sticky-shape-label" data-i18n="sticky_shape_square">Kare</span>
+                    </button>
+                    <button class="sticky-shape-btn" data-shape="wide" type="button" title="Geniş">
+                        <span class="sticky-shape-preview sticky-shape-preview--wide"></span>
+                        <span class="sticky-shape-label" data-i18n="sticky_shape_wide">Geniş</span>
+                    </button>
+                    <button class="sticky-shape-btn" data-shape="tall" type="button" title="Uzun">
+                        <span class="sticky-shape-preview sticky-shape-preview--tall"></span>
+                        <span class="sticky-shape-label" data-i18n="sticky_shape_tall">Uzun</span>
+                    </button>
+                    <button class="sticky-shape-btn" data-shape="small" type="button" title="Küçük">
+                        <span class="sticky-shape-preview sticky-shape-preview--small"></span>
+                        <span class="sticky-shape-label" data-i18n="sticky_shape_small">Küçük</span>
+                    </button>
+                </div>
+
+                <!-- Add button -->
+                <button class="sticky-manager__add-btn" id="stickyAddBtn" type="button">
+                    <span class="material-icons-round">add</span>
+                    <span data-i18n="sticky_add_btn">Not Ekle</span>
+                </button>
+            </div>
+
+            <!-- Notes list -->
+            <div class="sticky-manager__list" id="stickyManagerList" role="list">
+                <!-- Notes injected by JS -->
+            </div>
+
+            <!-- Empty state -->
+            <div class="sticky-manager__empty" id="stickyManagerEmpty">
+                <span class="material-icons-round sticky-manager__empty-icon">sticky_note_2</span>
+                <p data-i18n="sticky_empty">Henüz yapışkan not yok</p>
+                <span class="sticky-manager__empty-hint" data-i18n="sticky_empty_hint">Yukarıdan yeni not ekleyin</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== CALENDAR POPUP ===================== -->
+    <div class="cal-overlay" id="calOverlay" hidden>
+        <div class="cal-popup" id="calPopup" role="dialog" aria-modal="true" aria-label="Takvim">
+            <div class="cal-popup__header">
+                <div class="cal-popup__nav">
+                    <button class="cal-popup__nav-btn" id="calPrev" type="button" aria-label="Önceki ay">
+                        <span class="material-icons-round">chevron_left</span>
+                    </button>
+                    <h3 class="cal-popup__month" id="calMonthLabel"></h3>
+                    <button class="cal-popup__nav-btn" id="calNext" type="button" aria-label="Sonraki ay">
+                        <span class="material-icons-round">chevron_right</span>
+                    </button>
+                </div>
+                <div class="cal-popup__actions">
+                    <button class="cal-popup__today-btn" id="calTodayBtn" type="button" data-i18n="cal_today">Bugün</button>
+                    <button class="cal-popup__close" id="calCloseBtn" type="button" aria-label="Kapat">
+                        <span class="material-icons-round">close</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="cal-popup__legend">
+                <span class="cal-legend__item">
+                    <span class="cal-legend__circle cal-legend--holiday"></span>
+                    <span data-i18n="cal_legend_holiday">Resmi Tatil</span>
+                </span>
+                <span class="cal-legend__item">
+                    <span class="cal-legend__circle cal-legend--exam"></span>
+                    <span data-i18n="cal_legend_exam">ÖSYM Sınavı</span>
+                </span>
+                <span class="cal-legend__item">
+                    <span class="cal-legend__circle cal-legend--custom"></span>
+                    <span data-i18n="cal_legend_custom">Kişisel</span>
+                </span>
+            </div>
+
+            <div class="cal-popup__weekdays" id="calWeekdays">
+                <span data-i18n="cal_mon">Pt</span>
+                <span data-i18n="cal_tue">Sa</span>
+                <span data-i18n="cal_wed">Ça</span>
+                <span data-i18n="cal_thu">Pe</span>
+                <span data-i18n="cal_fri">Cu</span>
+                <span data-i18n="cal_sat">Ct</span>
+                <span data-i18n="cal_sun">Pz</span>
+            </div>
+
+            <div class="cal-popup__grid" id="calGrid" role="grid">
+                <!-- Day cells rendered by JS -->
+            </div>
+
+            <!-- Add event form -->
+            <div class="cal-add-form" id="calAddForm" hidden>
+                <div class="cal-add-form__header">
+                    <span class="material-icons-round" style="font-size:16px; color: var(--color-accent);">edit_calendar</span>
+                    <span data-i18n="cal_add_title">Etkinlik Ekle</span>
+                    <button class="cal-add-form__close" id="calAddFormClose" type="button" aria-label="Kapat">
+                        <span class="material-icons-round">close</span>
+                    </button>
+                </div>
+                <div class="cal-add-form__body">
+                    <input type="date" id="calAddDate" class="cal-add-form__date" aria-label="Tarih">
+                    <input type="text" id="calAddDesc" class="cal-add-form__desc" placeholder="Açıklama yazın..."
+                        data-i18n-placeholder="cal_add_desc_ph" maxlength="80" aria-label="Açıklama">
+                    <div class="cal-add-form__colors" id="calColorPicker">
+                        <button class="cal-color-btn cal-color-btn--active" data-color="#ef4444" type="button" style="--c:#ef4444" aria-label="Kırmızı"></button>
+                        <button class="cal-color-btn" data-color="#8b5cf6" type="button" style="--c:#8b5cf6" aria-label="Mor"></button>
+                        <button class="cal-color-btn" data-color="#3b82f6" type="button" style="--c:#3b82f6" aria-label="Mavi"></button>
+                        <button class="cal-color-btn" data-color="#10b981" type="button" style="--c:#10b981" aria-label="Yeşil"></button>
+                        <button class="cal-color-btn" data-color="#f59e0b" type="button" style="--c:#f59e0b" aria-label="Turuncu"></button>
+                        <button class="cal-color-btn" data-color="#ec4899" type="button" style="--c:#ec4899" aria-label="Pembe"></button>
+                    </div>
+                    <button class="cal-add-form__submit" id="calAddSubmit" type="button">
+                        <span class="material-icons-round">add</span>
+                        <span data-i18n="cal_add_btn">Ekle</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tooltip (positioned by JS) -->
+            <div class="cal-tooltip" id="calTooltip" role="tooltip" hidden></div>
+        </div>
+    </div>
+
+    <!-- ===================== CALCULATOR WIDGET ===================== -->
+    <div class="calculator-widget calculator-widget--scientific" id="calculatorWidget" aria-label="Bilimsel Hesap Makinesi" hidden>
+        <div class="calculator__header">
+            <button class="widget__back" data-widget="calculator" aria-label="Geri Dön" type="button">
+                <span class="material-icons-round">arrow_back</span>
+            </button>
+            <div class="calculator__title">
+                <span class="material-icons-round calculator__header-icon">calculate</span>
+                <span data-i18n="calc_title">Hesap Makinesi</span>
+            </div>
+            <button class="calculator__close" id="calculatorClose" type="button" aria-label="Kapat" data-i18n-title="btn_close">
+                <span class="material-icons-round">close</span>
+            </button>
+        </div>
+        <div class="calculator__mode-toggle">
+            <button class="calculator__mode-btn calculator__mode-btn--active" id="calcModeBasic" type="button" data-i18n="calc_basic">Temel</button>
+            <button class="calculator__mode-btn" id="calcModeScientific" type="button" data-i18n="calc_sci">Bilimsel</button>
+            <div class="calculator__mode-indicator" id="calcModeIndicator"></div>
+        </div>
+        <div class="calculator__display-container">
+            <div class="calculator__expression" id="calcExpression"></div>
+            <input type="text" id="calcDisplay" class="calculator__display" readonly value="0">
+            <div class="calculator__angle-indicator" id="calcAngleIndicator">RAD</div>
+        </div>
+        <!-- Scientific keypad (shown when scientific mode active) -->
+        <div class="calculator__sci-pad" id="calcSciPad">
+            <button class="calc-btn calc-btn--sci" data-val="rad" id="calcRadDeg">RAD</button>
+            <button class="calc-btn calc-btn--sci" data-val="sin">sin</button>
+            <button class="calc-btn calc-btn--sci" data-val="cos">cos</button>
+            <button class="calc-btn calc-btn--sci" data-val="tan">tan</button>
+            <button class="calc-btn calc-btn--sci" data-val="PI">π</button>
+            <button class="calc-btn calc-btn--sci" data-val="ln">ln</button>
+            <button class="calc-btn calc-btn--sci" data-val="log">log</button>
+            <button class="calc-btn calc-btn--sci" data-val="sqrt">√</button>
+            <button class="calc-btn calc-btn--sci" data-val="E">e</button>
+            <button class="calc-btn calc-btn--sci" data-val="pow">xⁿ</button>
+            <button class="calc-btn calc-btn--sci" data-val="sq">x²</button>
+            <button class="calc-btn calc-btn--sci" data-val="inv">1/x</button>
+            <button class="calc-btn calc-btn--sci" data-val="abs">|x|</button>
+            <button class="calc-btn calc-btn--sci" data-val="fact">x!</button>
+            <button class="calc-btn calc-btn--sci" data-val="(">( </button>
+            <button class="calc-btn calc-btn--sci" data-val=")">)</button>
+        </div>
+        <div class="calculator__keypad" id="calcKeypad">
+            <button class="calc-btn calc-btn--action" data-val="C">C</button>
+            <button class="calc-btn calc-btn--action" data-val="CE">CE</button>
+            <button class="calc-btn calc-btn--op" data-val="%">%</button>
+            <button class="calc-btn calc-btn--op" data-val="/">÷</button>
+            
+            <button class="calc-btn" data-val="7">7</button>
+            <button class="calc-btn" data-val="8">8</button>
+            <button class="calc-btn" data-val="9">9</button>
+            <button class="calc-btn calc-btn--op" data-val="*">×</button>
+            
+            <button class="calc-btn" data-val="4">4</button>
+            <button class="calc-btn" data-val="5">5</button>
+            <button class="calc-btn" data-val="6">6</button>
+            <button class="calc-btn calc-btn--op" data-val="-">−</button>
+            
+            <button class="calc-btn" data-val="1">1</button>
+            <button class="calc-btn" data-val="2">2</button>
+            <button class="calc-btn" data-val="3">3</button>
+            <button class="calc-btn calc-btn--op" data-val="+">+</button>
+            
+            <button class="calc-btn calc-btn--zero" data-val="0">0</button>
+            <button class="calc-btn" data-val=".">.</button>
+            <button class="calc-btn calc-btn--eq" data-val="=">=</button>
+        </div>
+    </div>
+
+    <!-- ===================== TIMER WIDGET ===================== -->
+    <div class="pomodoro-widget" id="pomodoroWidget" aria-label="Zamanlayıcı" hidden>
+        <div class="pomodoro__header">
+            <button class="widget__back" data-widget="pomodoro" aria-label="Geri Dön" type="button">
+                <span class="material-icons-round">arrow_back</span>
+            </button>
+            <div class="pomodoro__title">
+                <span class="material-icons-round pomodoro__header-icon">timer</span>
+                <span data-i18n="timer_title">Zamanlayıcı</span>
+            </div>
+            <button class="pomodoro__close" id="pomodoroClose" type="button" aria-label="Kapat">
+                <span class="material-icons-round">close</span>
+            </button>
+        </div>
+        
+        <div class="pomodoro__body">
+            <div class="pomodoro__modes" id="pomodoroModes">
+                <button class="pomodoro__mode-btn active" data-mode="focus" data-i18n="timer_focus">Odak</button>
+                <button class="pomodoro__mode-btn" data-mode="shortBreak" data-i18n="timer_short">Kısa Mola</button>
+                <button class="pomodoro__mode-btn" data-mode="longBreak" data-i18n="timer_long">Uzun Mola</button>
+                <button class="pomodoro__mode-btn" data-mode="custom" data-i18n="timer_custom">Özel</button>
+            </div>
+            
+            <div class="pomodoro__custom-input" id="pomodoroCustomInput" hidden>
+                <input type="number" id="pomodoroCustomMin" min="1" max="999" placeholder="Dakika girin" aria-label="Özel Dakika" data-i18n-placeholder="timer_custom_ph">
+                <button type="button" id="pomodoroCustomSubmit" class="pomodoro__btn-apply" data-i18n="timer_apply">Uygula</button>
+                <button type="button" id="pomodoroCustomCancel" class="pomodoro__btn-cancel" aria-label="İptal" data-i18n-title="profile_cancel"><span class="material-icons-round">close</span></button>
+            </div>
+            
+            <div class="pomodoro__display-container">
+                <div class="pomodoro__time" id="pomodoroTime">25:00</div>
+                <div class="pomodoro__status" id="pomodoroStatus">Odaklanma Zamanı</div>
+            </div>
+            
+            <div class="pomodoro__controls">
+                <button class="pomodoro__btn pomodoro__btn--reset" id="pomodoroReset" aria-label="Sıfırla">
+                    <span class="material-icons-round">refresh</span>
+                </button>
+                <button class="pomodoro__btn pomodoro__btn--main" id="pomodoroToggle" aria-label="Başlat/Duraklat">
+                    <span class="material-icons-round" id="pomodoroToggleIcon">play_arrow</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== LOFI STUDY RADIO (Panel) ===================== -->
+    <div class="radio" id="radioWidget" aria-label="Çalışma Radyosu">
+        <!-- Radio Player Panel -->
+        <div class="radio__player" id="radioPlayer" hidden>
+            <!-- Header -->
+            <div class="radio__header">
+                <button class="widget__back" data-widget="radio" aria-label="Geri Dön" type="button">
+                    <span class="material-icons-round">arrow_back</span>
+                </button>
+                <div class="radio__header-left">
+                    <span class="material-icons-round radio__header-icon">radio</span>
+                    <span class="radio__title" data-i18n="radio_title">Study Radio</span>
+                    <span class="radio__live-badge" id="radioLiveBadge" hidden>
+                        <span class="radio__live-dot"></span>
+                        <span data-i18n="radio_live">CANLI</span>
+                    </span>
+                </div>
+                <button class="radio__close" id="radioClose" type="button" aria-label="Radyoyu küçült">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+
+            <!-- Visualizer -->
+            <div class="radio__visualizer" id="radioVisualizer" aria-hidden="true">
+                <div class="radio__bar"></div>
+                <div class="radio__bar"></div>
+                <div class="radio__bar"></div>
+                <div class="radio__bar"></div>
+                <div class="radio__bar"></div>
+                <div class="radio__bar"></div>
+                <div class="radio__bar"></div>
+                <div class="radio__bar"></div>
+                <div class="radio__bar"></div>
+                <div class="radio__bar"></div>
+                <div class="radio__bar"></div>
+                <div class="radio__bar"></div>
+                <div class="radio__bar"></div>
+                <div class="radio__bar"></div>
+                <div class="radio__bar"></div>
+                <div class="radio__bar"></div>
+            </div>
+
+            <!-- Station Info -->
+            <div class="radio__info">
+                <p class="radio__station-name" id="radioStationName">Lofi Beats</p>
+                <p class="radio__station-desc" id="radioStationDesc"></p>
+            </div>
+
+            <!-- Station Selector -->
+            <div class="radio__stations" id="radioStations">
+                <button class="radio__station-btn radio__station-btn--active" data-station="coderadio" type="button"
+                    title="Lofi Beats" data-i18n-title="radio_lofi_title">
+                    <span class="material-icons-round">headphones</span>
+                    <span data-i18n="radio_lofi_label">Lofi</span>
+                </button>
+                <button class="radio__station-btn" data-station="sleepingpill" type="button" title="Deep Focus" data-i18n-title="radio_focus_title">
+                    <span class="material-icons-round">self_improvement</span>
+                    <span data-i18n="radio_focus_label">Focus</span>
+                </button>
+                <button class="radio__station-btn" data-station="dinamosleep" type="button" title="Dinamo Zen" data-i18n-title="radio_zen_title">
+                    <span class="material-icons-round">spa</span>
+                    <span data-i18n="radio_zen_label">Zen</span>
+                </button>
+                <button class="radio__station-btn" data-station="ambient" type="button" title="Ambient" data-i18n-title="radio_ambient_title">
+                    <span class="material-icons-round">waves</span>
+                    <span data-i18n="radio_ambient_label">Ambient</span>
+                </button>
+            </div>
+
+            <!-- Controls -->
+            <div class="radio__controls">
+                <button class="radio__play-btn" id="radioPlayBtn" type="button" aria-label="Çal">
+                    <span class="material-icons-round" id="radioPlayIcon">play_arrow</span>
+                </button>
+                <div class="radio__volume">
+                    <button class="radio__vol-btn" id="radioMuteBtn" type="button" aria-label="Sesi kapat">
+                        <span class="material-icons-round" id="radioVolIcon">volume_up</span>
+                    </button>
+                    <input type="range" class="radio__vol-slider" id="radioVolSlider" min="0" max="100" value="40"
+                        aria-label="Ses seviyesi">
+                </div>
+            </div>
+
+            <!-- Ambient Sound Mixer -->
+            <div class="radio__ambient" id="radioAmbient">
+                <div class="radio__ambient-header">
+                    <span class="material-icons-round" style="font-size:16px; color: var(--color-accent);">forest</span>
+                    <span class="radio__ambient-title" data-i18n="radio_ambient_title">Ambiyans</span>
+                </div>
+                <div class="radio__ambient-grid">
+                    <!-- Rain -->
+                    <div class="radio__ambient-item">
+                        <button class="radio__ambient-btn" data-sfx="rain" type="button" aria-label="Yağmur sesi" data-i18n-title="radio_rain">
+                            <span class="material-icons-round">water_drop</span>
+                            <span data-i18n="radio_rain">Yağmur</span>
+                        </button>
+                        <input type="range" class="radio__ambient-vol" data-sfx="rain" min="0" max="1" step="0.01"
+                            value="0.5" aria-label="Yağmur sesi seviyesi" hidden>
+                    </div>
+                    <!-- Fireplace -->
+                    <div class="radio__ambient-item">
+                        <button class="radio__ambient-btn" data-sfx="fireplace" type="button" aria-label="Şömine sesi" data-i18n-title="radio_fire">
+                            <span class="material-icons-round">local_fire_department</span>
+                            <span data-i18n="radio_fire">Şömine</span>
+                        </button>
+                        <input type="range" class="radio__ambient-vol" data-sfx="fireplace" min="0" max="1" step="0.01"
+                            value="0.5" aria-label="Şömine sesi seviyesi" hidden>
+                    </div>
+                    <!-- Wind -->
+                    <div class="radio__ambient-item">
+                        <button class="radio__ambient-btn" data-sfx="wind" type="button" aria-label="Rüzgar sesi" data-i18n-title="radio_wind">
+                            <span class="material-icons-round">air</span>
+                            <span data-i18n="radio_wind">Rüzgar</span>
+                        </button>
+                        <input type="range" class="radio__ambient-vol" data-sfx="wind" min="0" max="1" step="0.01"
+                            value="0.5" aria-label="Rüzgar sesi seviyesi" hidden>
+                    </div>
+                    <!-- Birds/Forest -->
+                    <div class="radio__ambient-item">
+                        <button class="radio__ambient-btn" data-sfx="birds" type="button" aria-label="Orman sesleri" data-i18n-title="radio_forest">
+                            <span class="material-icons-round">park</span>
+                            <span data-i18n="radio_forest">Orman</span>
+                        </button>
+                        <input type="range" class="radio__ambient-vol" data-sfx="birds" min="0" max="1" step="0.01"
+                            value="0.5" aria-label="Orman sesi seviyesi" hidden>
+                    </div>
+                    <!-- Thunder -->
+                    <div class="radio__ambient-item">
+                        <button class="radio__ambient-btn" data-sfx="thunder" type="button" aria-label="Gök gürültüsü" data-i18n-title="radio_thunder">
+                            <span class="material-icons-round">thunderstorm</span>
+                            <span data-i18n="radio_thunder">Fırtına</span>
+                        </button>
+                        <input type="range" class="radio__ambient-vol" data-sfx="thunder" min="0" max="1" step="0.01"
+                            value="0.5" aria-label="Fırtına sesi seviyesi" hidden>
+                    </div>
+                    <!-- Train -->
+                    <div class="radio__ambient-item">
+                        <button class="radio__ambient-btn" data-sfx="train" type="button" aria-label="Tren yolculuğu" data-i18n-title="radio_train">
+                            <span class="material-icons-round">train</span>
+                            <span data-i18n="radio_train">Tren</span>
+                        </button>
+                        <input type="range" class="radio__ambient-vol" data-sfx="train" min="0" max="1" step="0.01"
+                            value="0.5" aria-label="Tren sesi seviyesi" hidden>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Listener Count (simulated for shared feel) -->
+            <div class="radio__listeners" id="radioListeners" hidden>
+                <span class="material-icons-round">headphones</span>
+                <span id="radioListenerCount">0</span> dinleyici
+            </div>
+        </div>
+    </div>
+
+    <!-- Skip to content link for accessibility -->
+    <a href="#mainFeed" class="skip-link">Ana içeriğe geç</a>
+
+    <!-- Screen Pets Container -->
+    <div id="petContainer" class="screen-pet-container" aria-hidden="true"></div>
+
+    <!-- ===================== PROFILE PAGE OVERLAY ===================== -->
+    <div class="profile-page-overlay" id="profilePageOverlay" hidden>
+        <!-- Banner -->
+        <div class="profile-banner">
+            <button class="profile-page__close" id="profilePageClose" aria-label="Kapat" type="button">
+                <span class="material-icons-round" aria-hidden="true">close</span>
+            </button>
+        </div>
+
+        <!-- Header -->
+        <div class="profile-header">
+            <div class="profile-header__top">
+                <div class="profile-header__avatar-wrap">
+                    <img src="" alt="Profil Fotoğrafı" class="profile-header__avatar" id="profilePageAvatar">
+                    <span class="profile-header__avatar-status" id="profilePageStatus"></span>
+                </div>
+                <div class="profile-header__info">
+                    <h1 class="profile-header__name" id="profilePageName"></h1>
+                    <div class="profile-header__school" id="profilePageSchool">
+                        <span class="material-icons-round" aria-hidden="true">school</span>
+                        <span id="profilePageSchoolText"></span>
+                    </div>
+                    <div class="profile-header__dept" id="profilePageDept">
+                        <span class="material-icons-round" aria-hidden="true">account_tree</span>
+                        <span id="profilePageDeptText"></span>
+                    </div>
+                    <div class="profile-header__joined" id="profilePageJoined">
+                        <span class="material-icons-round" aria-hidden="true">calendar_today</span>
+                        <span id="profilePageJoinedText"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bio -->
+            <div class="profile-bio" id="profilePageBio">
+                <div class="profile-bio__label">
+                    <span class="material-icons-round" aria-hidden="true">info</span>
+                    <span data-i18n="profile_bio_label">Hakkında</span>
+                </div>
+                <p class="profile-bio__text" id="profilePageBioText"></p>
+            </div>
+
+            <!-- Stats -->
+            <div class="profile-stats">
+                <div class="profile-stat-card">
+                    <span class="material-icons-round profile-stat-card__icon" aria-hidden="true">description</span>
+                    <span class="profile-stat-card__value" id="profilePageNotesCount">0</span>
+                    <span class="profile-stat-card__label" data-i18n="profile_stats_notes">Not</span>
+                </div>
+                <div class="profile-stat-card">
+                    <span class="material-icons-round profile-stat-card__icon" aria-hidden="true">download</span>
+                    <span class="profile-stat-card__value" id="profilePageDownloads">0</span>
+                    <span class="profile-stat-card__label" data-i18n="profile_stats_downloads">İndirme</span>
+                </div>
+                <div class="profile-stat-card">
+                    <span class="material-icons-round profile-stat-card__icon" aria-hidden="true">star</span>
+                    <span class="profile-stat-card__value" id="profilePageRating">0</span>
+                    <span class="profile-stat-card__label" data-i18n="profile_stats_rating">Ort. Puan</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="profile-content">
+            <!-- Tabs -->
+            <div class="profile-tabs">
+                <button class="profile-tab profile-tab--active" data-profile-tab="notes" type="button">
+                    <span class="material-icons-round" aria-hidden="true">description</span>
+                    <span data-i18n="profile_tab_notes">Yüklenen Notlar</span>
+                    <span class="profile-tab__count" id="profileTabNotesCount">0</span>
+                </button>
+                <button class="profile-tab" data-profile-tab="playlists" type="button">
+                    <span class="material-icons-round" aria-hidden="true">playlist_play</span>
+                    <span data-i18n="profile_tab_playlists">Not Playlistleri</span>
+                    <span class="profile-tab__count" id="profileTabPlaylistsCount">0</span>
+                </button>
+            </div>
+
+            <!-- Notes Panel -->
+            <div class="profile-tab-panel profile-tab-panel--active" id="profilePanelNotes">
+                <div class="profile-notes-grid" id="profileNotesGrid"></div>
+            </div>
+
+            <!-- Playlists Panel -->
+            <div class="profile-tab-panel" id="profilePanelPlaylists">
+                <div class="profile-playlists-grid" id="profilePlaylistsGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="i18n.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
